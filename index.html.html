@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrammarMaster ID — Aplikasi Belajar Grammar Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.8);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Navbar Utama -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Judul -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">GrammarMaster <span class="text-indigo-600 dark:text-indigo-400">ID</span></h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Panduan & Alat Praktik Bahasa Inggris</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Tab Desktop -->
+                <nav class="hidden md:flex space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                    <button onclick="switchTab('modules')" id="nav-modules" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
+                        <i class="fa-solid fa-book-open mr-2"></i>Materi Grammar
+                    </button>
+                    <button onclick="switchTab('quiz')" id="nav-quiz" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+                        <i class="fa-solid fa-pen-to-square mr-2"></i>Latihan & Kuis
+                    </button>
+                    <button onclick="switchTab('builder')" id="nav-builder" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+                        <i class="fa-solid fa-hammer mr-2"></i>Rakit Kalimat
+                    </button>
+                </nav>
+
+                <!-- Statistik Ringkas & Toggle Tema -->
+                <div class="flex items-center space-x-3">
+                    <div class="hidden sm:flex items-center space-x-2 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50 px-3 py-1.5 rounded-full">
+                        <i class="fa-solid fa-star text-amber-500 text-xs"></i>
+                        <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200"><span id="header-xp">0</span> XP</span>
+                    </div>
+                    <button onclick="toggleTheme()" aria-label="Ganti Tema" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Mobile -->
+        <div class="flex md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 justify-around">
+            <button onclick="switchTab('modules')" id="mob-nav-modules" class="mob-tab-btn flex-1 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex flex-col items-center">
+                <i class="fa-solid fa-book-open text-base mb-1"></i>Materi
+            </button>
+            <button onclick="switchTab('quiz')" id="mob-nav-quiz" class="mob-tab-btn flex-1 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex flex-col items-center">
+                <i class="fa-solid fa-pen-to-square text-base mb-1"></i>Kuis
+            </button>
+            <button onclick="switchTab('builder')" id="mob-nav-builder" class="mob-tab-btn flex-1 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex flex-col items-center">
+                <i class="fa-solid fa-hammer text-base mb-1"></i>Rakit Kalimat
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: MODUL PEMBELAJARAN GRAMMAR          -->
+        <!-- ========================================== -->
+        <section id="view-modules" class="fade-in">
+            <!-- Banner Progres Belajar -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 text-white shadow-lg mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold tracking-wide mb-2">KURIKULUM TERSTRUKTUR</span>
+                    <h2 class="text-2xl font-bold mb-1">Kuasai Fondasi Grammar Bahasa Inggris</h2>
+                    <p class="text-indigo-100 text-sm max-w-2xl">Pelajari rumus inti, penggunaan nyata, dan hindari kesalahan umum. Tandai materi yang sudah kamu pahami untuk melacak progres belajarmu.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 w-full md:w-64 shrink-0">
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span>Progres Materi</span>
+                        <span id="progress-text">0 / 9 Selesai</span>
+                    </div>
+                    <div class="w-full bg-black/20 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Sidebar Kategori & Daftar Topik -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">Daftar Modul</h3>
+                        <div id="module-list" class="space-y-1.5">
+                            <!-- Diisi otomatis via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Detail Materi -->
+                <div class="lg:col-span-8">
+                    <div id="module-detail" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+                        <!-- Konten modul aktif dirender di sini -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: LATIHAN & KUIS INTERAKTIF           -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden fade-in">
+            <div class="max-w-3xl mx-auto">
+                <!-- Header Kuis & Filter -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 mb-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 dark:border-slate-700 pb-4 mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Uji Pemahaman Grammar</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Pilih tingkat kesulitan dan topik untuk mulai berlatih.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Skor Sesi Ini</span>
+                                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400"><span id="quiz-score">0</span> / <span id="quiz-total">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Filter Kuis -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Topik Materi</label>
+                            <select id="quiz-topic-filter" onchange="resetQuiz()" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Semua Topik (Campuran)</option>
+                                <option value="tenses">Core Tenses (Waktu)</option>
+                                <option value="pos">Parts of Speech (Kelas Kata)</option>
+                                <option value="structure">Sentence Structure & Conditionals</option>
+                                <option value="mistakes">Common Mistakes (Kesalahan Umum)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tingkat Kesulitan</label>
+                            <select id="quiz-diff-filter" onchange="resetQuiz()" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Semua Level (Adaptif)</option>
+                                <option value="easy">Dasar (Beginner)</option>
+                                <option value="medium">Menengah (Intermediate)</option>
+                                <option value="hard">Mahir (Advanced)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Soal Kuis -->
+                <div id="quiz-card" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="q-badge-topic" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300">Tenses</span>
+                        <span id="q-badge-diff" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300">Dasar</span>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mb-1" id="q-counter">Pertanyaan 1 dari 10</p>
+                    <h3 id="q-question" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mb-6 leading-relaxed">
+                        Memuat pertanyaan...
+                    </h3>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="q-options" class="space-y-3 mb-6">
+                        <!-- Tombol opsi dirender di sini -->
+                    </div>
+
+                    <!-- Kotak Penjelasan Instan -->
+                    <div id="q-feedback" class="hidden rounded-xl p-4 mb-6 border">
+                        <div class="flex items-start gap-3">
+                            <div id="q-feedback-icon" class="mt-0.5 text-lg"></div>
+                            <div>
+                                <h4 id="q-feedback-title" class="font-bold text-sm mb-1"></h4>
+                                <p id="q-feedback-text" class="text-sm leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Soal -->
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100 dark:border-slate-700">
+                        <button onclick="resetQuiz()" class="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 font-medium">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+                        </button>
+                        <button id="q-next-btn" onclick="nextQuestion()" disabled class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm transition-all shadow-sm">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: SANDBOX PERAKIT & ANALISIS KALIMAT  -->
+        <!-- ========================================== -->
+        <section id="view-builder" class="hidden fade-in">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <!-- Header Sandbox -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 mb-2 inline-block">PRACTICE SANDBOX</span>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Laboratorium Rakit Kalimat</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Susun kata acak menjadi kalimat bahasa Inggris yang benar sesuai rumus target, atau analisis struktur kalimatmu sendiri.</p>
+                        </div>
+                        <div class="w-full md:w-64">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Pilih Tantangan Pola:</label>
+                            <select id="builder-challenge-select" onchange="loadBuilderChallenge()" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <!-- Diisi via JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Pola Target -->
+                    <div class="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-xl p-4 mb-6">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Target Struktur & Rumus</span>
+                            <span id="builder-tense-tag" class="text-xs font-mono bg-white dark:bg-slate-800 px-2.5 py-1 rounded-md border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300">S + V1 (s/es) + O</span>
+                        </div>
+                        <p id="builder-meaning" class="text-sm font-medium text-slate-700 dark:text-slate-200">Arti target: "Dia selalu minum kopi setiap pagi."</p>
+                    </div>
+
+                    <!-- Area Susun Kata (Dropzone / Rakitan) -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Kalimat Rakitanmu (Klik kata untuk menghapus):</label>
+                        <div id="builder-answer-zone" class="min-h-[64px] p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap gap-2 items-center transition-colors">
+                            <span class="text-sm text-slate-400 italic select-none" id="builder-placeholder">Klik balok kata di bawah untuk menyusun kalimat...</span>
+                        </div>
+                    </div>
+
+                    <!-- Bank Kata Acak -->
+                    <div class="mb-6">
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Bank Kata Tersedia:</label>
+                        <div id="builder-word-bank" class="flex flex-wrap gap-2">
+                            <!-- Balok kata dirender di sini -->
+                        </div>
+                    </div>
+
+                    <!-- Feedback Hasil Cek -->
+                    <div id="builder-feedback" class="hidden rounded-xl p-4 mb-6 border"></div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                        <button onclick="resetBuilderWords()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors">
+                            <i class="fa-solid fa-eraser mr-1.5"></i> Reset Kata
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="nextBuilderChallenge()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold transition-colors">
+                                Lewati <i class="fa-solid fa-forward ml-1"></i>
+                            </button>
+                            <button onclick="checkBuilderSentence()" class="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                                <i class="fa-solid fa-check-circle mr-1.5"></i> Periksa Kalimat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alat Analisis Pola Kalimat Bebas (Grammar Pattern Inspector) -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1"><i class="fa-solid fa-magnifying-glass-chart text-indigo-500 mr-2"></i>Detektor Pola & Tense Cepat</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Ketik kalimat bahasa Inggris untuk mendeteksi indikasi Tense, kata kerja bantu (auxiliary), dan struktur pasif/pengandaian secara instan.</p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                        <input type="text" id="analyzer-input" placeholder="Contoh: She has been studying English since morning." class="flex-grow bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="analyzeFreeSentence()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0 transition-colors">
+                            Analisis Pola
+                        </button>
+                    </div>
+
+                    <div id="analyzer-result" class="hidden bg-slate-50 dark:bg-slate-900/70 rounded-xl p-4 border border-slate-200 dark:border-slate-700 text-sm space-y-2">
+                        <!-- Hasil analisis dirender di sini -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-6 mt-12 bg-white dark:bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            <p>GrammarMaster ID — Platform Pembelajaran Bahasa Inggris Mandiri. Terus berlatih setiap hari!</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- LOGIKA JAVASCRIPT & DATABASE MATERI        -->
+    <!-- ========================================== -->
+    <script>
+        // 1. DATABASE MODUL MATERI GRAMMAR (LENGKAP DALAM BAHASA INDONESIA)
+        const grammarModules = [
+            {
+                id: 'simple-present',
+                category: 'Core Tenses',
+                title: '1. Simple Present Tense',
+                subtitle: 'Kebiasaan, fakta umum, dan kebenaran mutlak',
+                description: 'Simple Present Tense digunakan untuk menyatakan kejadian yang berulang kali terjadi (rutinitas/kebiasaan), fakta ilmiah, atau kondisi yang bersifat permanen saat ini.',
+                formulas: [
+                    { type: 'Positif (+)', formula: 'Subject + V1 (s/es) + Object', note: 'Tambahkan -s/-es pada kata kerja jika Subject adalah He, She, It.' },
+                    { type: 'Negatif (-)', formula: 'Subject + do/does + not + V1 + Object', note: 'Gunakan "does" untuk He/She/It, dan "do" untuk I/You/We/They. Kata kerja kembali ke V1 murni.' },
+                    { type: 'Tanya (?)', formula: 'Do/Does + Subject + V1 + Object?', note: 'Letakkan Do/Does di awal kalimat.' }
+                ],
+                examples: [
+                    { en: 'She drinks a cup of coffee every morning.', id: 'Dia minum secangkir kopi setiap pagi. (Kebiasaan)' },
+                    { en: 'The sun rises in the east.', id: 'Matahari terbit di sebelah timur. (Fakta umum)' },
+                    { en: 'They do not work on Sundays.', id: 'Mereka tidak bekerja pada hari Minggu.' }
+                ],
+                tip: 'Penanda waktu (Time Signals): always, usually, often, sometimes, rarely, never, every day/week.'
+            },
+            {
+                id: 'present-continuous',
+                category: 'Core Tenses',
+                title: '2. Present Continuous Tense',
+                subtitle: 'Kejadian yang sedang berlangsung sekarang',
+                description: 'Digunakan untuk menjelaskan aktivitas yang sedang terjadi tepat saat kalimat diucapkan, atau rencana pasti dalam waktu dekat.',
+                formulas: [
+                    { type: 'Positif (+)', formula: 'Subject + am/is/are + V-ing + Object', note: 'I -> am | He/She/It -> is | You/We/They -> are' },
+                    { type: 'Negatif (-)', formula: 'Subject + am/is/are + not + V-ing + Object', note: 'Cukup tambahkan "not" setelah to be.' },
+                    { type: 'Tanya (?)', formula: 'Am/Is/Are + Subject + V-ing + Object?', note: 'Pindahkan to be ke depan subjek.' }
+                ],
+                examples: [
+                    { en: 'I am learning English grammar right now.', id: 'Saya sedang belajar tata bahasa Inggris sekarang juga.' },
+                    { en: 'Look! It is raining outside.', id: 'Lihat! Di luar sedang hujan.' },
+                    { en: 'Are they preparing for the presentation?', id: 'Apakah mereka sedang bersiap untuk presentasi?' }
+                ],
+                tip: 'Kata kerja perasaan/pikiran (stative verbs) seperti know, believe, love, want umumnya TIDAK menggunakan bentuk -ing.'
+            },
+            {
+                id: 'simple-past',
+                category: 'Core Tenses',
+                title: '3. Simple Past Tense',
+                subtitle: 'Peristiwa yang selesai di masa lampau',
+                description: 'Digunakan untuk menceritakan kejadian yang dimulai dan berakhir di waktu tertentu di masa lalu.',
+                formulas: [
+                    { type: 'Positif (+)', formula: 'Subject + V2 + Object', note: 'Gunakan Verb 2 (Regular: +ed, Irregular: bentuk khusus seperti went, ate, saw).' },
+                    { type: 'Negatif (-)', formula: 'Subject + did + not + V1 + Object', note: 'Setelah "did not" (didn\'t), kata kerja WAJIB kembali ke V1!' },
+                    { type: 'Tanya (?)', formula: 'Did + Subject + V1 + Object?', note: 'Gunakan "Did" untuk semua subjek.' }
+                ],
+                examples: [
+                    { en: 'We visited Bali last year.', id: 'Kami mengunjungi Bali tahun lalu.' },
+                    { en: 'He did not attend the meeting yesterday.', id: 'Dia tidak menghadiri rapat kemarin.' },
+                    { en: 'Did you buy that book two days ago?', id: 'Apakah kamu membeli buku itu dua hari yang lalu?' }
+                ],
+                tip: 'Penanda waktu lampau: yesterday, last night, last week, two days ago, in 2020.'
+            },
+            {
+                id: 'present-perfect',
+                category: 'Core Tenses',
+                title: '4. Present Perfect Tense',
+                subtitle: 'Kejadian lampau yang berdampak hingga kini',
+                description: 'Menghubungkan masa lalu dan masa kini. Digunakan untuk pengalaman hidup, kejadian yang baru saja selesai, atau aktivitas yang dimulai di masa lalu dan masih berlanjut.',
+                formulas: [
+                    { type: 'Positif (+)', formula: 'Subject + have/has + V3 + Object', note: 'Has untuk He/She/It; Have untuk I/You/We/They.' },
+                    { type: 'Negatif (-)', formula: 'Subject + have/has + not + V3 + Object', note: 'Singkatan: haven\'t / hasn\'t.' },
+                    { type: 'Tanya (?)', formula: 'Have/Has + Subject + V3 + Object?', note: 'Sering ditambah kata "ever" (pernah).' }
+                ],
+                examples: [
+                    { en: 'I have finished my homework.', id: 'Saya sudah menyelesaikan PR saya. (Hasilnya terlihat sekarang)' },
+                    { en: 'She has lived in Jakarta since 2019.', id: 'Dia telah tinggal di Jakarta sejak 2019. (Masih tinggal di sana)' },
+                    { en: 'Have you ever eaten sushi?', id: 'Apakah kamu pernah makan sushi?' }
+                ],
+                tip: 'Gunakan "for" untuk durasi waktu (for 3 years) dan "since" untuk titik awal waktu (since Monday).'
+            },
+            {
+                id: 'future-tense',
+                category: 'Core Tenses',
+                title: '5. Simple Future (Will vs Going to)',
+                subtitle: 'Rencana, prediksi, dan keputusan spontan',
+                description: 'Digunakan untuk menyatakan peristiwa di masa depan. "Will" dipakai untuk keputusan spontan atau janji, sedangkan "Be going to" dipakai untuk rencana yang sudah dipikirkan sebelumnya.',
+                formulas: [
+                    { type: 'Will (+)', formula: 'Subject + will + V1 + Object', note: 'Berlaku sama untuk semua subjek.' },
+                    { type: 'Going to (+)', formula: 'Subject + am/is/are + going to + V1', note: 'Digunakan untuk niat/rencana matang.' },
+                    { type: 'Negatif (-)', formula: 'Subject + will not (won\'t) + V1', note: 'Atau: Subject + am/is/are + not + going to + V1.' }
+                ],
+                examples: [
+                    { en: 'The phone is ringing. I will answer it.', id: 'Telepon berdering. Saya akan menjawabnya. (Spontan)' },
+                    { en: 'We are going to launch the new app next month.', id: 'Kami akan meluncurkan aplikasi baru bulan depan. (Terencana)' },
+                    { en: 'It won\'t be easy, but we can do it.', id: 'Ini tidak akan mudah, tapi kita bisa melakukannya.' }
+                ],
+                tip: 'Jangan pernah menggabungkan "will" dan "going to" bersamaan (Salah: I will going to go).'
+            },
+            {
+                id: 'parts-of-speech',
+                category: 'Fondasi Kata',
+                title: '6. Parts of Speech (8 Kelas Kata)',
+                subtitle: 'Peran setiap kata dalam membangun kalimat',
+                description: 'Memahami fungsi masing-masing kata membantu kita menempatkannya di posisi yang tepat dalam kalimat.',
+                formulas: [
+                    { type: 'Noun & Pronoun', formula: 'Kata Benda & Kata Ganti', note: 'Contoh: book, happiness, Jakarta | I, you, they, it.' },
+                    { type: 'Verb & Adverb', formula: 'Kata Kerja & Kata Keterangan', note: 'Verb: run, think, is | Adverb: quickly, very, yesterday.' },
+                    { type: 'Adjective', formula: 'Kata Sifat (menjelaskan Noun)', note: 'Contoh: smart student, beautiful view (Sifat diletakkan SEBELUM benda).' },
+                    { type: 'Prep, Conj, Interj', formula: 'Kata Depan, Sambung, Seru', note: 'Prep: in, on, at | Conj: and, but, because | Interj: Wow!, Oh!' }
+                ],
+                examples: [
+                    { en: 'The (Art) clever (Adj) fox (Noun) jumps (Verb) quickly (Adv).', id: 'Rubah yang pintar itu melompat dengan cepat.' },
+                    { en: 'She is a diligent worker.', id: 'Dia adalah pekerja yang rajin. (Diligent = Adj menjelaskan worker = Noun).' }
+                ],
+                tip: 'Dalam bahasa Inggris, urutan kata sifat + benda dibalik dari bahasa Indonesia: "Mobil merah" = "Red car" (bukan Car red).'
+            },
+            {
+                id: 'passive-voice',
+                category: 'Struktur Kalimat',
+                title: '7. Active & Passive Voice',
+                subtitle: 'Mengubah fokus dari pelaku ke objek tindakan',
+                description: 'Dalam kalimat aktif, subjek melakukan tindakan. Dalam kalimat pasif, subjek menerima tindakan. Kalimat pasif sangat umum dalam tulisan formal dan berita.',
+                formulas: [
+                    { type: 'Rumus Inti Pasif', formula: 'Subject (Objek Aktif) + To Be + V3 + (by Pelaku)', note: 'To be menyesuaikan tense kalimat aktifnya!' },
+                    { type: 'Present Passive', formula: 'am / is / are + V3', note: 'Aktif: Chef cooks rice -> Pasif: Rice is cooked by chef.' },
+                    { type: 'Past Passive', formula: 'was / were + V3', note: 'Aktif: He wrote a letter -> Pasif: A letter was written by him.' }
+                ],
+                examples: [
+                    { en: 'Active: Millions of people use this app.', id: 'Aktif: Jutaan orang menggunakan aplikasi ini.' },
+                    { en: 'Passive: This app is used by millions of people.', id: 'Pasif: Aplikasi ini digunakan oleh jutaan orang.' },
+                    { en: 'Passive: The bridge was built in 1995.', id: 'Pasif: Jembatan itu dibangun pada tahun 1995.' }
+                ],
+                tip: 'Ciri mutlak kalimat pasif bahasa Inggris adalah selalu adanya pasangan [To Be + Verb 3].'
+            },
+            {
+                id: 'conditionals',
+                category: 'Struktur Kalimat',
+                title: '8. Conditional Sentences (If-Clauses)',
+                subtitle: 'Kalimat pengandaian Tipe 0, 1, 2, dan 3',
+                description: 'Digunakan untuk menyatakan syarat dan akibat (Jika X terjadi, maka Y akan terjadi).',
+                formulas: [
+                    { type: 'Type 0 (Fakta)', formula: 'If + Simple Present, Simple Present', note: 'Kebenaran mutlak/ilmiah.' },
+                    { type: 'Type 1 (Mungkin)', formula: 'If + Simple Present, will + V1', note: 'Kemungkinan besar terjadi di masa depan.' },
+                    { type: 'Type 2 (Khayalan Kini)', formula: 'If + Simple Past, would + V1', note: 'Bertentangan dengan kenyataan sekarang. (Gunakan "were" untuk semua subjek).' },
+                    { type: 'Type 3 (Penyesalan)', formula: 'If + Past Perfect (had V3), would have + V3', note: 'Mengandaikan masa lalu yang sudah terlewat.' }
+                ],
+                examples: [
+                    { en: 'Type 1: If it rains tomorrow, I will stay at home.', id: 'Jika besok hujan, saya akan tinggal di rumah.' },
+                    { en: 'Type 2: If I were rich, I would travel around the world.', id: 'Jika saya kaya (kenyataannya tidak), saya akan keliling dunia.' },
+                    { en: 'Type 3: If she had studied harder, she would have passed.', id: 'Jika dulu dia belajar lebih giat, dia pasti sudah lulus.' }
+                ],
+                tip: 'Jangan pernah meletakkan "will" atau "would" tepat di dalam klausa "If"!'
+            },
+            {
+                id: 'common-mistakes',
+                category: 'Tips & Koreksi',
+                title: '9. Common Mistakes (Kesalahan Umum)',
+                subtitle: 'Jebakan grammar yang sering dialami pelajar Indonesia',
+                description: 'Perbedaan struktur bahasa Indonesia dan bahasa Inggris sering memicu terjemahan langsung yang keliru. Perhatikan perbandingan berikut.',
+                formulas: [
+                    { type: 'Kalimat Tanpa Verb', formula: 'SALAH: I very hungry. | BENAR: I am very hungry.', note: 'Setiap kalimat bahasa Inggris wajib punya Verb/To Be.' },
+                    { type: 'Double Past Tense', formula: 'SALAH: I didn\'t went. | BENAR: I didn\'t go.', note: 'Jika sudah ada "did/didn\'t", kata kerja kembali ke V1.' },
+                    { type: 'Subject-Verb Agreement', formula: 'SALAH: Everyone are happy. | BENAR: Everyone is happy.', note: 'Everyone, someone, nobody dihitung tunggal (singular).' }
+                ],
+                examples: [
+                    { en: 'Wrong: She is married with a doctor. -> Right: She is married to a doctor.', id: 'Pasangan preposisi yang tepat untuk married adalah "to".' },
+                    { en: 'Wrong: I am agree with you. -> Right: I agree with you.', id: '"Agree" adalah kata kerja (Verb), tidak butuh "am".' },
+                    { en: 'Wrong: There is many books. -> Right: There are many books.', id: 'Gunakan "There are" untuk benda jamak (banyak).' }
+                ],
+                tip: 'Biasakan memeriksa kecocokan antara Subjek (tunggal/jamak) dengan Kata Kerjanya sebelum mengakhiri kalimat.'
+            }
+        ];
+
+        // 2. DATABASE SOAL KUIS INTERAKTIF
+        const quizDatabase = [
+            {
+                topic: 'tenses',
+                topicLabel: 'Core Tenses',
+                difficulty: 'easy',
+                diffLabel: 'Dasar',
+                question: 'Every morning, my father _____ a newspaper while drinking his coffee.',
+                options: ['read', 'reads', 'is reading', 'reading'],
+                correct: 1,
+                explanation: 'Terdapat penanda kebiasaan "Every morning" (Simple Present Tense). Karena subjeknya tunggal ("my father" = He), kata kerja mendapat akhiran -s menjadi "reads".'
+            },
+            {
+                topic: 'tenses',
+                topicLabel: 'Core Tenses',
+                difficulty: 'easy',
+                diffLabel: 'Dasar',
+                question: 'Listen! Someone _____ at the front door.',
+                options: ['knocks', 'knocked', 'is knocking', 'has knocked'],
+                correct: 2,
+                explanation: 'Kata seru "Listen!" menandakan peristiwa sedang berlangsung saat ini juga, sehingga menggunakan Present Continuous Tense (is + V-ing).'
+            },
+            {
+                topic: 'mistakes',
+                topicLabel: 'Common Mistakes',
+                difficulty: 'easy',
+                diffLabel: 'Dasar',
+                question: 'Manakah kalimat di bawah ini yang struktur grammar-nya BENAR?',
+                options: [
+                    'She did not went to school yesterday.',
+                    'She did not go to school yesterday.',
+                    'She not go to school yesterday.',
+                    'She was not go to school yesterday.'
+                ],
+                correct: 1,
+                explanation: 'Dalam kalimat negatif Simple Past Tense, setelah auxiliary "did not", kata kerja utama harus kembali ke bentuk dasar (Verb 1), yaitu "go" (bukan "went").'
+            },
+            {
+                topic: 'pos',
+                topicLabel: 'Parts of Speech',
+                difficulty: 'easy',
+                diffLabel: 'Dasar',
+                question: 'The athlete ran very _____ to win the gold medal.',
+                options: ['quick', 'quickness', 'quickly', 'quicker'],
+                correct: 2,
+                explanation: 'Kita membutuhkan Adverb (kata keterangan) untuk menjelaskan bagaimana kata kerja "ran" (berlari) dilakukan. Adverb umumnya berakhiran -ly ("quickly").'
+            },
+            {
+                topic: 'tenses',
+                topicLabel: 'Core Tenses',
+                difficulty: 'medium',
+                diffLabel: 'Menengah',
+                question: 'We _____ in this city since 2018, and we love it here.',
+                options: ['live', 'lived', 'have lived', 'are living'],
+                correct: 2,
+                explanation: 'Kata "since 2018" menunjukkan aktivitas yang dimulai di masa lalu dan masih berlanjut hingga sekarang. Pola yang tepat adalah Present Perfect Tense (have + V3).'
+            },
+            {
+                topic: 'structure',
+                topicLabel: 'Sentence Structure',
+                difficulty: 'medium',
+                diffLabel: 'Menengah',
+                question: 'Ubah ke bentuk Pasif: "The team completed the project on time."',
+                options: [
+                    'The project is completed by the team on time.',
+                    'The project was completed by the team on time.',
+                    'The project completed by the team on time.',
+                    'The project has been completed by the team on time.'
+                ],
+                correct: 1,
+                explanation: 'Kalimat aktif menggunakan Simple Past ("completed" = V2). Maka bentuk pasifnya harus menggunakan To Be lampau tunggal ("was") + V3 ("completed").'
+            },
+            {
+                topic: 'structure',
+                topicLabel: 'Conditionals',
+                difficulty: 'medium',
+                diffLabel: 'Menengah',
+                question: 'If she _____ enough money, she will buy a new laptop next week.',
+                options: ['has', 'have', 'had', 'will have'],
+                correct: 0,
+                explanation: 'Ini adalah Conditional Type 1 (rencana/kemungkinan masa depan). Rumusnya: If + Simple Present ("she has"), Subject + will + V1.'
+            },
+            {
+                topic: 'mistakes',
+                topicLabel: 'Common Mistakes',
+                difficulty: 'medium',
+                diffLabel: 'Menengah',
+                question: 'Perbaiki kalimat ini: "Everyone in the classroom are paying attention."',
+                options: [
+                    'Everyone in the classroom is paying attention.',
+                    'Everyone in the classroom were paying attention.',
+                    'Everyone in the classroom pay attention.',
+                    'Kalimat tersebut sudah benar.'
+                ],
+                correct: 0,
+                explanation: 'Kata ganti tak tentu seperti "Everyone", "Someone", dan "Nobody" selalu dianggap tunggal (singular) secara tata bahasa, sehingga menggunakan "is".'
+            },
+            {
+                topic: 'structure',
+                topicLabel: 'Conditionals',
+                difficulty: 'hard',
+                diffLabel: 'Mahir',
+                question: 'If I _____ you, I would accept that scholarship offer immediately.',
+                options: ['am', 'was', 'were', 'had been'],
+                correct: 2,
+                explanation: 'Conditional Sentence Type 2 (pengandaian yang berlawanan dengan fakta saat ini) selalu menggunakan "were" untuk semua subjek (termasuk I, he, she, it) dalam bahasa Inggris baku.'
+            },
+            {
+                topic: 'structure',
+                topicLabel: 'Conditionals',
+                difficulty: 'hard',
+                diffLabel: 'Mahir',
+                question: 'They would not have missed the flight if they _____ earlier.',
+                options: ['left', 'have left', 'had left', 'would leave'],
+                correct: 2,
+                explanation: 'Ini adalah Conditional Type 3 (menyesali kejadian masa lalu). Klausa utama memakai "would have + V3", sehingga klausa "If" harus memakai Past Perfect ("had + V3" -> "had left").'
+            }
+        ];
+
+        // 3. DATABASE TANTANGAN RAKIT KALIMAT (SENTENCE BUILDER)
+        const builderChallenges = [
+            {
+                id: 1,
+                title: 'Simple Present (Kebiasaan)',
+                formula: 'Subject + V1(s/es) + Object + Adverb',
+                meaning: 'Dia (pr) selalu belajar bahasa Inggris setiap malam.',
+                words: ['She', 'always', 'studies', 'English', 'every', 'night.']
+            },
+            {
+                id: 2,
+                title: 'Present Continuous (Sedang Terjadi)',
+                formula: 'Subject + am/is/are + V-ing + Object',
+                meaning: 'Mereka sedang membangun jembatan baru sekarang.',
+                words: ['They', 'are', 'building', 'a', 'new', 'bridge', 'now.']
+            },
+            {
+                id: 3,
+                title: 'Simple Past Negatif',
+                formula: 'Subject + did + not + V1 + Object',
+                meaning: 'Saya tidak melihat pesanmu kemarin.',
+                words: ['I', 'did', 'not', 'see', 'your', 'message', 'yesterday.']
+            },
+            {
+                id: 4,
+                title: 'Present Perfect (Pengalaman)',
+                formula: 'Subject + have/has + V3 + Object',
+                meaning: 'Kami telah menyelesaikan tugas ini bersama-sama.',
+                words: ['We', 'have', 'finished', 'this', 'assignment', 'together.']
+            },
+            {
+                id: 5,
+                title: 'Passive Voice (Simple Past)',
+                formula: 'Object + was/were + V3 + by + Subject',
+                meaning: 'Surat itu ditulis oleh manajer kami.',
+                words: ['The', 'letter', 'was', 'written', 'by', 'our', 'manager.']
+            },
+            {
+                id: 6,
+                title: 'Conditional Sentence Type 1',
+                formula: 'If + Simple Present, Subject + will + V1',
+                meaning: 'Jika kamu belajar giat, kamu akan lulus ujian.',
+                words: ['If', 'you', 'study', 'hard,', 'you', 'will', 'pass', 'the', 'exam.']
+            }
+        ];
+
+        // STATE APLIKASI
+        let state = {
+            currentModuleId: grammarModules[0].id,
+            completedModules: JSON.parse(localStorage.getItem('gm_completed') || '[]'),
+            xp: parseInt(localStorage.getItem('gm_xp') || '0'),
+            quizList: [],
+            currentQuizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            currentBuilderIndex: 0,
+            selectedWords: [],
+            availableWords: []
+        };
+
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateXPDisplay();
+            renderModuleList();
+            renderModuleDetail(state.currentModuleId);
+            updateProgressBar();
+            resetQuiz();
+            initBuilderSelect();
+            loadBuilderChallenge();
+        });
+
+        // ==========================================
+        // FUNGSI NAVIGASI & TEMA
+        // ==========================================
+        function switchTab(tabName) {
+            ['modules', 'quiz', 'builder'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                
+                // Desktop button styling
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+                } else {
+                    btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+                }
+
+                // Mobile button styling
+                const mobBtn = document.getElementById(`mob-nav-${t}`);
+                if (t === tabName) {
+                    mobBtn.className = 'mob-tab-btn flex-1 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex flex-col items-center';
+                } else {
+                    mobBtn.className = 'mob-tab-btn flex-1 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex flex-col items-center';
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('gm_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('gm_theme', 'light');
+                icon.className = 'fa-solid fa-moon';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('gm_theme', 'dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+            }
+        }
+
+        function addXP(points) {
+            state.xp += points;
+            localStorage.setItem('gm_xp', state.xp);
+            updateXPDisplay();
+        }
+
+        function updateXPDisplay() {
+            document.getElementById('header-xp').textContent = state.xp;
+        }
+
+        // ==========================================
+        // LOGIKA TAB 1: MODUL MATERI
+        // ==========================================
+        function renderModuleList() {
+            const listContainer = document.getElementById('module-list');
+            listContainer.innerHTML = '';
+
+            grammarModules.forEach(mod => {
+                const isActive = mod.id === state.currentModuleId;
+                const isCompleted = state.completedModules.includes(mod.id);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    state.currentModuleId = mod.id;
+                    renderModuleList();
+                    renderModuleDetail(mod.id);
+                };
+
+                btn.className = `w-full text-left px-3.5 py-3 rounded-xl transition-all flex items-center justify-between gap-2 ${
+                    isActive 
+                    ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800' 
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300'
+                }`;
+
+                btn.innerHTML = `
+                    <div class="truncate">
+                        <span class="text-[10px] uppercase tracking-wider block ${isActive ? 'text-indigo-500 dark:text-indigo-400' : 'text-slate-400'}">${mod.category}</span>
+                        <span class="text-sm truncate block">${mod.title}</span>
+                    </div>
+                    <span class="shrink-0">
+                        ${isCompleted 
+                            ? '<i class="fa-solid fa-circle-check text-emerald-500 text-base"></i>' 
+                            : '<i class="fa-regular fa-circle text-slate-300 dark:text-slate-600 text-base"></i>'}
+                    </span>
+                `;
+                listContainer.appendChild(btn);
+            });
+        }
+
+        function renderModuleDetail(moduleId) {
+            const mod = grammarModules.find(m => m.id === moduleId);
+            if (!mod) return;
+
+            const isCompleted = state.completedModules.includes(mod.id);
+            const detailContainer = document.getElementById('module-detail');
+
+            const formulasHTML = mod.formulas.map(f => `
+                <div class="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${f.type}</span>
+                        <code class="font-mono text-xs sm:text-sm font-semibold bg-indigo-100/70 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 px-2.5 py-1 rounded-lg">${f.formula}</code>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${f.note}</p>
+                </div>
+            `).join('');
+
+            const examplesHTML = mod.examples.map(ex => `
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40">
+                    <i class="fa-solid fa-quote-left text-emerald-500 mt-1 text-xs"></i>
+                    <div>
+                        <p class="font-semibold text-sm text-slate-900 dark:text-white">${ex.en}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${ex.id}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            detailContainer.innerHTML = `
+                <div class="fade-in">
+                    <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-100 dark:border-slate-700 pb-5 mb-6">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 mb-2 inline-block">${mod.category}</span>
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">${mod.title}</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${mod.subtitle}</p>
+                        </div>
+                        <button onclick="toggleCompleteModule('${mod.id}')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${
+                            isCompleted 
+                            ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' 
+                            : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                        }">
+                            <i class="fa-solid ${isCompleted ? 'fa-check' : 'fa-check-double'}"></i>
+                            ${isCompleted ? 'Sudah Dipahami' : 'Tandai Selesai (+20 XP)'}
+                        </button>
+                    </div>
+
+                    <!-- Penjelasan Konsep -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Konsep & Kegunaan</h3>
+                        <p class="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">${mod.description}</p>
+                    </div>
+
+                    <!-- Rumus & Struktur -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Rumus & Pola Kalimat</h3>
+                        <div class="space-y-3">
+                            ${formulasHTML}
+                        </div>
+                    </div>
+
+                    <!-- Contoh Praktis -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Contoh Penggunaan Nyata</h3>
+                        <div class="space-y-2.5">
+                            ${examplesHTML}
+                        </div>
+                    </div>
+
+                    <!-- Catatan Penting / Pro Tip -->
+                    <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl p-4 flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb text-amber-500 text-lg mt-0.5"></i>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">Catatan Penting</h4>
+                            <p class="text-sm text-amber-900 dark:text-amber-200/90">${mod.tip}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCompleteModule(moduleId) {
+            const idx = state.completedModules.indexOf(moduleId);
+            if (idx === -1) {
+                state.completedModules.push(moduleId);
+                addXP(20);
+            } else {
+                state.completedModules.splice(idx, 1);
+            }
+            localStorage.setItem('gm_completed', JSON.stringify(state.completedModules));
+            renderModuleList();
+            renderModuleDetail(moduleId);
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const total = grammarModules.length;
+            const done = state.completedModules.length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('progress-text').textContent = `${done} / ${total} Selesai`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // LOGIKA TAB 2: KUIS & LATIHAN INTERAKTIF
+        // ==========================================
+        function resetQuiz() {
+            const topicFilter = document.getElementById('quiz-topic-filter').value;
+            const diffFilter = document.getElementById('quiz-diff-filter').value;
+
+            let filtered = quizDatabase.filter(q => {
+                const matchTopic = topicFilter === 'all' || q.topic === topicFilter;
+                const matchDiff = diffFilter === 'all' || q.difficulty === diffFilter;
+                return matchTopic && matchDiff;
+            });
+
+            if (filtered.length === 0) filtered = [...quizDatabase];
+
+            // Acak urutan soal
+            state.quizList = filtered.sort(() => Math.random() - 0.5);
+            state.currentQuizIndex = 0;
+            state.quizScore = 0;
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-score').textContent = '0';
+            document.getElementById('quiz-total').textContent = state.quizList.length;
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = state.quizList[state.currentQuizIndex];
+            state.quizAnswered = false;
+
+            document.getElementById('q-badge-topic').textContent = q.topicLabel;
+            document.getElementById('q-badge-diff').textContent = q.diffLabel;
+            document.getElementById('q-counter').textContent = `Pertanyaan ${state.currentQuizIndex + 1} dari ${state.quizList.length}`;
+            document.getElementById('q-question').textContent = q.question;
+
+            const feedbackBox = document.getElementById('q-feedback');
+            feedbackBox.classList.add('hidden');
+
+            const nextBtn = document.getElementById('q-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = state.currentQuizIndex === state.quizList.length - 1 
+                ? 'Lihat Hasil Akhir <i class="fa-solid fa-flag-checkered ml-1.5"></i>' 
+                : 'Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>';
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => handleQuizAnswer(idx, btn);
+                btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition-all flex items-center gap-3.5';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-slate-600 dark:text-slate-300 shrink-0">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedIndex, clickedBtn) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const q = state.quizList[state.currentQuizIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.correct) {
+                    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 flex items-center gap-3.5';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/40 flex items-center gap-3.5';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackBox = document.getElementById('q-feedback');
+            const feedbackIcon = document.getElementById('q-feedback-icon');
+            const feedbackTitle = document.getElementById('q-feedback-title');
+            const feedbackText = document.getElementById('q-feedback-text');
+
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                state.quizScore++;
+                document.getElementById('quiz-score').textContent = state.quizScore;
+                addXP(15);
+                feedbackBox.className = 'rounded-xl p-4 mb-6 border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 fade-in';
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+                feedbackTitle.textContent = 'Jawaban Tepat! (+15 XP)';
+            } else {
+                feedbackBox.className = 'rounded-xl p-4 mb-6 border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 fade-in';
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                feedbackTitle.textContent = 'Kurang Tepat — Mari Pelajari Alasannya:';
+            }
+            feedbackText.textContent = q.explanation;
+
+            document.getElementById('q-next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (state.currentQuizIndex < state.quizList.length - 1) {
+                state.currentQuizIndex++;
+                renderQuizQuestion();
+            } else {
+                // Tampilkan ringkasan selesai kuis
+                const card = document.getElementById('quiz-card');
+                const pct = Math.round((state.quizScore / state.quizList.length) * 100);
+                card.innerHTML = `
+                    <div class="text-center py-8 fade-in">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Latihan Selesai!</h3>
+                        <p class="text-slate-500 dark:text-slate-400 mb-6">Kamu menjawab benar <strong class="text-indigo-600 dark:text-indigo-400">${state.quizScore} dari ${state.quizList.length}</strong> soal (${pct}%).</p>
+                        <button onclick="location.reload()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all">
+                            <i class="fa-solid fa-rotate-right mr-2"></i> Mulai Sesi Kuis Baru
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // LOGIKA TAB 3: SANDBOX PERAKIT KALIMAT
+        // ==========================================
+        function initBuilderSelect() {
+            const select = document.getElementById('builder-challenge-select');
+            select.innerHTML = builderChallenges.map((c, idx) => 
+                `<option value="${idx}">${idx + 1}. ${c.title}</option>`
+            ).join('');
+        }
+
+        function loadBuilderChallenge() {
+            const idx = parseInt(document.getElementById('builder-challenge-select').value);
+            state.currentBuilderIndex = idx;
+            const challenge = builderChallenges[idx];
+
+            document.getElementById('builder-tense-tag').textContent = challenge.formula;
+            document.getElementById('builder-meaning').textContent = `Arti target: "${challenge.meaning}"`;
+
+            resetBuilderWords();
+        }
+
+        function resetBuilderWords() {
+            const challenge = builderChallenges[state.currentBuilderIndex];
+            state.selectedWords = [];
+            // Acak kata
+            state.availableWords = challenge.words
+                .map((word, index) => ({ id: index, text: word }))
+                .sort(() => Math.random() - 0.5);
+
+            document.getElementById('builder-feedback').classList.add('hidden');
+            renderBuilderZones();
+        }
+
+        function renderBuilderZones() {
+            const answerZone = document.getElementById('builder-answer-zone');
+            const wordBank = document.getElementById('builder-word-bank');
+
+            // Render zona jawaban
+            if (state.selectedWords.length === 0) {
+                answerZone.innerHTML = `<span class="text-sm text-slate-400 italic select-none">Klik balok kata di bawah untuk menyusun kalimat...</span>`;
+            } else {
+                answerZone.innerHTML = '';
+                state.selectedWords.forEach((wordObj, idx) => {
+                    const chip = document.createElement('button');
+                    chip.onclick = () => removeWordFromAnswer(idx);
+                    chip.className = 'px-3.5 py-2 rounded-lg bg-indigo-600 text-white font-medium text-sm shadow-sm hover:bg-rose-600 transition-colors cursor-pointer';
+                    chip.textContent = wordObj.text;
+                    answerZone.appendChild(chip);
+                });
+            }
+
+            // Render bank kata
+            wordBank.innerHTML = '';
+            state.availableWords.forEach((wordObj, idx) => {
+                const chip = document.createElement('button');
+                chip.onclick = () => addWordToAnswer(idx);
+                chip.className = 'px-3.5 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 font-medium text-sm shadow-sm hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer';
+                chip.textContent = wordObj.text;
+                wordBank.appendChild(chip);
+            });
+        }
+
+        function addWordToAnswer(bankIndex) {
+            const wordObj = state.availableWords.splice(bankIndex, 1)[0];
+            state.selectedWords.push(wordObj);
+            document.getElementById('builder-feedback').classList.add('hidden');
+            renderBuilderZones();
+        }
+
+        function removeWordFromAnswer(answerIndex) {
+            const wordObj = state.selectedWords.splice(answerIndex, 1)[0];
+            state.availableWords.push(wordObj);
+            document.getElementById('builder-feedback').classList.add('hidden');
+            renderBuilderZones();
+        }
+
+        function checkBuilderSentence() {
+            const challenge = builderChallenges[state.currentBuilderIndex];
+            const userSentence = state.selectedWords.map(w => w.text).join(' ');
+            const targetSentence = challenge.words.join(' ');
+            const feedback = document.getElementById('builder-feedback');
+
+            feedback.classList.remove('hidden');
+            if (userSentence === targetSentence) {
+                addXP(25);
+                feedback.className = 'rounded-xl p-4 mb-6 border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm fade-in';
+                feedback.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-500 mr-1.5"></i>Sempurna! (+25 XP)</strong> Susunan kalimatmu <em>"${userSentence}"</em> sudah sesuai dengan pola <strong>${challenge.title}</strong>.`;
+            } else {
+                feedback.className = 'rounded-xl p-4 mb-6 border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm fade-in';
+                feedback.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i>Belum Tepat:</strong> Periksa kembali urutan Subject, Auxiliary/To Be, dan Verb sesuai rumus <code class="font-mono bg-black/10 px-1.5 py-0.5 rounded">${challenge.formula}</code>.`;
+            }
+        }
+
+        function nextBuilderChallenge() {
+            const select = document.getElementById('builder-challenge-select');
+            const nextIdx = (state.currentBuilderIndex + 1) % builderChallenges.length;
+            select.value = nextIdx;
+            loadBuilderChallenge();
+        }
+
+        // DETEKTOR POLA KALIMAT CEPAT (HEURISTIC GRAMMAR ANALYZER)
+        function analyzeFreeSentence() {
+            const rawInput = document.getElementById('analyzer-input').value.trim();
+            const resultBox = document.getElementById('analyzer-result');
+            
+            if (!rawInput) return;
+
+            const lower = rawInput.toLowerCase();
+            const words = lower.replace(/[.,!?]/g, '').split(/\s+/);
+            let findings = [];
+
+            // Deteksi Conditional
+            if (words.includes('if')) {
+                if (lower.includes('would have')) {
+                    findings.push('<strong>Conditional Sentence Type 3:</strong> Terdeteksi pola pengandaian masa lalu (<em>If + Past Perfect, would have + V3</em>).');
+                } else if (words.includes('would')) {
+                    findings.push('<strong>Conditional Sentence Type 2:</strong> Terdeteksi pola pengandaian imajinatif masa kini (<em>If + Past, would + V1</em>).');
+                } else if (words.includes('will')) {
+                    findings.push('<strong>Conditional Sentence Type 1:</strong> Terdeteksi pola syarat & akibat masa depan (<em>If + Present, will + V1</em>).');
+                } else {
+                    findings.push('<strong>Klausa Pengandaian (If-Clause):</strong> Menggunakan kata penghubung syarat <em>"if"</em>.');
+                }
+            }
+
+            // Deteksi Tense & Auxiliary
+            if (lower.includes('have been') || lower.includes('has been')) {
+                if (/\b\w+ing\b/.test(lower)) {
+                    findings.push('<strong>Present Perfect Continuous:</strong> Menunjukkan aktivitas yang dimulai di masa lalu dan masih terus berlangsung (<em>have/has been + V-ing</em>).');
+                } else {
+                    findings.push('<strong>Present Perfect (Nominal/Passive):</strong> Menggunakan <em>have/has been</em>.');
+                }
+            } else if (words.includes('have') || words.includes('has')) {
+                findings.push('<strong>Indikasi Present Perfect Tense:</strong> Ditemukan kata kerja bantu <em>have/has</em> (pastikan diikuti Verb 3).');
+            } else if (words.includes('will') || lower.includes('going to')) {
+                findings.push('<strong>Simple Future Tense:</strong> Menyatakan rencana atau prediksi masa depan (<em>will / going to + V1</em>).');
+            } else if ((words.includes('am') || words.includes('is') || words.includes('are')) && /\b\w+ing\b/.test(lower)) {
+                findings.push('<strong>Present Continuous Tense:</strong> Terdeteksi kombinasi <em>To Be (am/is/are) + Verb-ing</em> untuk kejadian yang sedang berlangsung.');
+            } else if (words.includes('did') || words.includes('yesterday') || words.includes('ago') || /\b\w+ed\b/.test(lower)) {
+                findings.push('<strong>Indikasi Simple Past Tense:</strong> Terdeteksi penanda waktu lampau, auxiliary <em>did</em>, atau kata kerja berakhiran <em>-ed</em>.');
+            } else {
+                findings.push('<strong>Indikasi Simple Present Tense:</strong> Kalimat tampak menyatakan fakta umum, kebiasaan, atau keadaan saat ini.');
+            }
+
+            // Deteksi Passive Voice
+            if (/\b(am|is|are|was|were|been)\s+\w+(ed|en|written|built|done|made|taken|seen)\b/.test(lower)) {
+                findings.push('<strong>Kemungkinan Passive Voice:</strong> Terdeteksi kombinasi <em>To Be + Past Participle (V3)</em>.');
+            }
+
+            resultBox.classList.remove('hidden');
+            resultBox.innerHTML = `
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Hasil Analisis Struktur:</div>
+                <ul class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300">
+                    ${findings.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+                <p class="text-xs text-slate-400 mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">Jumlah kata: ${words.length} kata. Pastikan huruf pertama menggunakan kapital dan diakhiri tanda baca yang sesuai.</p>
+            `;
+        }
+    </script>
+</body>
+</html>

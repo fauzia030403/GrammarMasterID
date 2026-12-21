@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PartsOfSpeech Studio — Belajar Kelas Kata Bahasa Inggris</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .word-chip {
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+            user-select: none;
+        }
+        .word-chip:active {
+            transform: scale(0.95);
+        }
+        .tts-clickable {
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+        }
+        .tts-clickable:active {
+            transform: scale(0.98);
+        }
+        /* Animasi & penanda visual kata yang dapat diklik untuk terjemahan */
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(6px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .pop-in {
+            animation: popIn 0.16s ease-out forwards;
+        }
+        .lookup-word {
+            display: inline-block;
+            border-radius: 0.3rem;
+            padding: 0 2px;
+            margin: 0 -1px;
+            cursor: pointer;
+            text-decoration: underline dotted rgba(99, 102, 241, 0.48);
+            text-underline-offset: 4px;
+            text-decoration-thickness: 1.5px;
+            transition: background-color 0.14s ease, color 0.14s ease, text-decoration-color 0.14s ease;
+        }
+        .lookup-word:hover {
+            background-color: rgba(99, 102, 241, 0.16);
+            text-decoration-color: rgba(99, 102, 241, 0.95);
+        }
+        .dark .lookup-word {
+            text-decoration-color: rgba(129, 140, 248, 0.55);
+        }
+        .dark .lookup-word:hover {
+            background-color: rgba(129, 140, 248, 0.25);
+            text-decoration-color: rgba(165, 180, 252, 1);
+        }
+        .lookup-word-on-dark {
+            display: inline-block;
+            cursor: pointer;
+            text-decoration: underline dotted rgba(253, 224, 71, 0.85);
+            text-underline-offset: 4px;
+            text-decoration-thickness: 2px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER UTAMA ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                        <i class="fa-solid fa-shapes text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white leading-tight">
+                            PartsOfSpeech <span class="text-indigo-600 dark:text-indigo-400">Studio</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Belajar Kelas Kata Bahasa Inggris (Noun, Pronoun, Adjective, Verb)</p>
+                    </div>
+                </div>
+
+                <!-- Statistik Progres & Kontrol Tema -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-bold" title="Total XP Tersimpan">
+                        <i class="fa-solid fa-bolt text-amber-500"></i>
+                        <span id="xp-display">0 XP</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold" title="Total Jawaban Benar">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                        <span id="correct-display">0 Benar</span>
+                    </div>
+                    <button onclick="toggleTheme()" id="theme-toggle-btn" aria-label="Ganti Mode Gelap atau Terang" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Ganti Tema Terang / Gelap">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button onclick="toggleResetConfirm(true)" aria-label="Reset Progres" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" title="Reset Progres">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Konfirmasi Reset Non-Blocking (Tanpa confirm() browser) -->
+            <div id="reset-confirm-bar" class="hidden mb-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 flex flex-wrap items-center justify-between gap-2 fade-in">
+                <span class="text-xs sm:text-sm font-medium text-rose-800 dark:text-rose-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Reset semua Total XP, jawaban benar, dan riwayat grafik ke 0?
+                </span>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleResetConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">Batal</button>
+                    <button onclick="confirmResetProgress()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Ya, Reset</button>
+                </div>
+            </div>
+
+            <!-- Navigasi 4 Tab Utama -->
+            <nav class="flex flex-wrap sm:flex-nowrap items-center gap-1 sm:gap-2 pb-0">
+                <button onclick="switchTab('pembelajaran')" id="tab-pembelajaran" class="nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-book-open"></i><span>Pembelajaran</span>
+                </button>
+                <button onclick="switchTab('kuis')" id="tab-kuis" class="nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-bullseye"></i><span>Kuis</span>
+                </button>
+                <button onclick="switchTab('rakit')" id="tab-rakit" class="nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-puzzle-piece"></i><span>Rakit Kalimat</span>
+                </button>
+                <button onclick="switchTab('progress')" id="tab-progress" class="nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-chart-column"></i><span>Progress</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notifikasi Ringan -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg fade-in">
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- Popover Terjemahan Per Kata (Otomatis menyesuaikan posisi & ukuran layar) -->
+    <div id="word-translation-popover" role="dialog" aria-live="polite" class="hidden fixed z-50 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl shadow-slate-900/20 dark:shadow-black/50 p-3.5 text-slate-800 dark:text-slate-100">
+        <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span id="wt-word" class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight break-words"></span>
+                <span id="wt-pos-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"></span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button id="wt-speak-btn" type="button" title="Dengarkan pelafalan kata" aria-label="Dengarkan pelafalan kata" class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+                <button type="button" onclick="hideWordTranslation()" title="Tutup terjemahan" aria-label="Tutup terjemahan" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 px-3 py-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Arti (Bahasa Indonesia)</span>
+            <p id="wt-meaning" class="text-sm font-bold text-indigo-700 dark:text-indigo-300 leading-snug"></p>
+            <p id="wt-note" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug"></p>
+        </div>
+    </div>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: PEMBELAJARAN                                     -->
+        <!-- ======================================================= -->
+        <section id="view-pembelajaran" class="space-y-6 fade-in">
+
+            <!-- Kotak Hero Pengingat Besar: Peta Cepat 4 Kelas Kata Utama -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border border-indigo-500/20">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-lg">
+                            <i class="fa-solid fa-map"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Peta Cepat 4 Kelas Kata Utama</h2>
+                            <p class="text-xs sm:text-sm text-indigo-200">Klik kata bahasa Inggris mana saja untuk mendengar pelafalan (TTS) sekaligus melihat terjemahannya per kata.</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-indigo-100 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-language text-sky-300"></i> Klik Kata = Suara & Arti
+                    </span>
+                </div>
+
+                <!-- Rumus Visual Pembentuk Kalimat -->
+                <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 mb-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-3">Pola Kalimat Dasar Bahasa Inggris:</p>
+                    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold mb-3">
+                        <span class="px-3 py-1.5 rounded-lg bg-purple-500/30 border border-purple-400/50 text-purple-100">Pronoun / Noun (Subjek)</span>
+                        <span class="text-indigo-300">+</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-emerald-500/30 border border-emerald-400/50 text-emerald-100">Verb (Aksi/Keadaan)</span>
+                        <span class="text-indigo-300">+</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-amber-100">Adjective (Sifat)</span>
+                        <span class="text-indigo-300">+</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-sky-500/30 border border-sky-400/50 text-sky-100">Noun (Objek)</span>
+                    </div>
+
+                    <!-- Contoh Kalimat Interaktif di Hero -->
+                    <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="handleWordClick(event, 'She')" class="tts-clickable px-3 py-1.5 rounded-lg bg-purple-500/40 hover:bg-purple-500/60 border border-purple-300/50 text-white text-sm font-bold flex items-center gap-1.5">
+                                She <span class="text-[10px] font-normal opacity-80">(Pronoun)</span> <i class="fa-solid fa-volume-high text-[10px] opacity-80"></i>
+                            </button>
+                            <button type="button" onclick="handleWordClick(event, 'buys')" class="tts-clickable px-3 py-1.5 rounded-lg bg-emerald-500/40 hover:bg-emerald-500/60 border border-emerald-300/50 text-white text-sm font-bold flex items-center gap-1.5">
+                                buys <span class="text-[10px] font-normal opacity-80">(Verb)</span> <i class="fa-solid fa-volume-high text-[10px] opacity-80"></i>
+                            </button>
+                            <button type="button" onclick="handleWordClick(event, 'a fresh')" class="tts-clickable px-3 py-1.5 rounded-lg bg-amber-500/40 hover:bg-amber-500/60 border border-amber-300/50 text-white text-sm font-bold flex items-center gap-1.5">
+                                a fresh <span class="text-[10px] font-normal opacity-80">(Adjective)</span> <i class="fa-solid fa-volume-high text-[10px] opacity-80"></i>
+                            </button>
+                            <button type="button" onclick="handleWordClick(event, 'apple')" class="tts-clickable px-3 py-1.5 rounded-lg bg-sky-500/40 hover:bg-sky-500/60 border border-sky-300/50 text-white text-sm font-bold flex items-center gap-1.5">
+                                apple <span class="text-[10px] font-normal opacity-80">(Noun)</span> <i class="fa-solid fa-volume-high text-[10px] opacity-80"></i>
+                            </button>
+                        </div>
+                        <button onclick="speakText('She buys a fresh apple.')" class="tts-clickable px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high text-indigo-600"></i> Dengar Kalimat Penuh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Legenda 4 Warna Konsisten -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                    <div class="rounded-xl bg-sky-500/20 border border-sky-400/30 p-2.5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-sky-400 shrink-0"></span>
+                        <div><strong class="block text-sky-200">Noun</strong><span class="text-indigo-200/90 text-[11px]">Kata Benda</span></div>
+                    </div>
+                    <div class="rounded-xl bg-purple-500/20 border border-purple-400/30 p-2.5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-purple-400 shrink-0"></span>
+                        <div><strong class="block text-purple-200">Pronoun</strong><span class="text-indigo-200/90 text-[11px]">Kata Ganti</span></div>
+                    </div>
+                    <div class="rounded-xl bg-amber-500/20 border border-amber-400/30 p-2.5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                        <div><strong class="block text-amber-200">Adjective</strong><span class="text-indigo-200/90 text-[11px]">Kata Sifat</span></div>
+                    </div>
+                    <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-2.5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
+                        <div><strong class="block text-emerald-200">Verb</strong><span class="text-indigo-200/90 text-[11px]">Kata Kerja</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Kartu Pembelajaran Utama (Dirender dari JS) -->
+            <div id="learning-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+
+            <!-- Bagian Bedah Struktur Kalimat Interaktif -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-microscope text-indigo-500"></i>
+                            Bedah Struktur Kalimat Interaktif
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Klik tiap potongan kata untuk mendengar pelafalannya dan melihat peran kelas katanya dalam kalimat.</p>
+                    </div>
+                </div>
+                <div id="sentence-anatomy-container" class="space-y-4"></div>
+                <div id="anatomy-detail-box" class="hidden p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 fade-in"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: KUIS (GENERATOR SOAL OTOMATIS)                   -->
+        <!-- ======================================================= -->
+        <section id="view-kuis" class="hidden space-y-5 fade-in">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <!-- Panel Kontrol Filter & Tombol Generate -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Kuis Generator Otomatis</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Latih identifikasi kelas kata & melengkapi kalimat rumpang secara dinamis.</p>
+                        </div>
+                        <button onclick="generateNewQuizQuestion()" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            Generate Soal Baru
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Filter Kategori</label>
+                            <select id="quiz-category-filter" onchange="generateNewQuizQuestion()" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Semua Kategori</option>
+                                <option value="noun">Noun (Kata Benda)</option>
+                                <option value="pronoun">Pronoun (Kata Ganti)</option>
+                                <option value="adjective">Adjective (Kata Sifat)</option>
+                                <option value="verb">Verb (Kata Kerja)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Filter Level</label>
+                            <select id="quiz-level-filter" onchange="generateNewQuizQuestion()" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Semua Level</option>
+                                <option value="Pemula">Pemula</option>
+                                <option value="Menengah">Menengah</option>
+                                <option value="Lanjutan">Lanjutan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Filter Tipe Soal</label>
+                            <select id="quiz-type-filter" onchange="generateNewQuizQuestion()" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">Semua Tipe</option>
+                                <option value="identify">Tebak Jenis Kata</option>
+                                <option value="fillBlank">Lengkapi Kalimat</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Soal Aktif -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="q-badge-type" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Tebak Jenis Kata</span>
+                            <span id="q-badge-category" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Noun</span>
+                            <span id="q-badge-level" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Pemula</span>
+                        </div>
+                        <span id="q-session-counter" class="text-xs font-semibold text-slate-400">Soal #1</span>
+                    </div>
+
+                    <div id="q-instruction" class="text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"></div>
+
+                    <!-- Kalimat Soal Bahasa Inggris (Clickable per kata untuk terjemahan & TTS) -->
+                    <div class="space-y-1.5">
+                        <div id="q-sentence-box" class="tts-clickable p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 hover:bg-indigo-100/70 dark:hover:bg-indigo-950/50 flex items-center justify-between gap-3" title="Klik ikon speaker untuk mendengar kalimat penuh, atau klik kata untuk terjemahan">
+                            <div id="q-prompt" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed"></div>
+                            <span class="shrink-0 w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 px-1">
+                            <i class="fa-solid fa-hand-pointer text-indigo-400 mr-1"></i>Klik tiap kata di kalimat untuk melihat terjemahan & mendengar suara. Klik ikon speaker untuk kalimat penuh.
+                        </p>
+                    </div>
+
+                    <!-- Pilihan Ganda A/B/C/D -->
+                    <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                    <!-- Feedback & Penjelasan -->
+                    <div id="q-feedback" class="hidden p-4 rounded-xl border text-sm leading-relaxed space-y-2 fade-in"></div>
+
+                    <div class="flex justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <button id="q-next-btn" onclick="generateNewQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: RAKIT KALIMAT                                    -->
+        <!-- ======================================================= -->
+        <section id="view-rakit" class="hidden space-y-5 fade-in">
+            <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+                <!-- Header Rakit Kalimat -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Laboratorium Rakit Kalimat</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Susun balok kata sesuai pola kelas kata target. Setiap balok kata yang diklik akan dibacakan (TTS) dan menampilkan terjemahannya.</p>
+                    </div>
+                    <span id="builder-counter" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                        Tantangan 1 / 10
+                    </span>
+                </div>
+
+                <!-- Target Pola Kelas Kata & Arti -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Target Pola:</span>
+                        <div id="builder-pattern-badges" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200">
+                        Arti target: <strong id="builder-meaning" class="text-slate-900 dark:text-white"></strong>
+                    </p>
+                </div>
+
+                <!-- Area Rakitan Kata -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                        Kalimat Rakitanmu (Klik kata untuk menghapus, mendengar & melihat arti):
+                    </label>
+                    <div id="builder-answer-zone" class="min-h-[68px] p-3.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 flex flex-wrap gap-2 items-center"></div>
+                </div>
+
+                <!-- Bank Kata Tersedia -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                        Bank Kata Tersedia (Klik untuk memilih, mendengar & melihat arti):
+                    </label>
+                    <div id="builder-bank-zone" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Feedback Hasil Pemeriksaan -->
+                <div id="builder-feedback" class="hidden p-4 rounded-xl border text-sm fade-in"></div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="resetBuilderWords()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+                            <i class="fa-solid fa-eraser mr-1.5"></i>Reset Kata
+                        </button>
+                        <button onclick="showBuilderHint()" class="px-4 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-xs sm:text-sm font-semibold transition">
+                            <i class="fa-solid fa-lightbulb mr-1.5"></i>Petunjuk
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="nextBuilderChallenge()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition">
+                            Lewati <i class="fa-solid fa-forward ml-1"></i>
+                        </button>
+                        <button onclick="checkBuilderSentence()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            <i class="fa-solid fa-check-circle mr-1.5"></i>Periksa Kalimat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: PROGRESS & GRAFIK PERKEMBANGAN                   -->
+        <!-- ======================================================= -->
+        <section id="view-progress" class="hidden space-y-6 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Progress & Statistik Belajar</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pantau perkembangan XP, jawaban benar, dan akurasi per kelas kata.</p>
+                </div>
+                <button onclick="toggleResetConfirm(true)" class="px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-trash-can"></i>Reset Data Progress
+                </button>
+            </div>
+
+            <!-- Kartu Ringkasan Metrik -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Total XP</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="stat-total-xp" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</span>
+                        <span class="text-xs font-bold text-amber-600 dark:text-amber-400">XP</span>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Total Soal Dijawab</span>
+                    <span id="stat-total-answered" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Tingkat Akurasi</span>
+                    <span id="stat-accuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Total Jawaban Benar</span>
+                    <span id="stat-total-correct" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+                </div>
+            </div>
+
+            <!-- Dua Grafik Responsif Chart.js -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Grafik 1: Tren Harian -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">Tren XP & Jawaban Benar Harian</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Riwayat perkembangan harian tersimpan otomatis di browser ini.</p>
+                    </div>
+                    <div class="relative flex-1 min-h-[240px] w-full">
+                        <canvas id="dailyProgressChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Grafik 2: Akurasi per Kategori -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">Akurasi per Kategori (%)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Bandingkan penguasaanmu di tiap kelas kata dan latihan rakit kalimat.</p>
+                    </div>
+                    <div class="relative flex-1 min-h-[240px] w-full">
+                        <canvas id="categoryAccuracyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-8 bg-white dark:bg-slate-900">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            PartsOfSpeech Studio • Kuasai <span class="text-sky-600 dark:text-sky-400 font-semibold">Noun</span>, <span class="text-purple-600 dark:text-purple-400 font-semibold">Pronoun</span>, <span class="text-amber-600 dark:text-amber-400 font-semibold">Adjective</span>, dan <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Verb</span> dalam kalimat bahasa Inggris.
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. KONFIGURASI WARNA KELAS KATA & STATE LOCALSTORAGE
+        // -----------------------------------------------------------
+        const POS_STYLES = {
+            Noun: {
+                badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border border-sky-200 dark:border-sky-800',
+                chip: 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 dark:text-sky-200 dark:border-sky-800',
+                highlight: 'px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200 font-bold',
+                borderTop: 'border-t-4 border-t-sky-500',
+                iconBg: 'bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400'
+            },
+            Pronoun: {
+                badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800',
+                chip: 'bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:hover:bg-purple-900/70 dark:text-purple-200 dark:border-purple-800',
+                highlight: 'px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 font-bold',
+                borderTop: 'border-t-4 border-t-purple-500',
+                iconBg: 'bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400'
+            },
+            Adjective: {
+                badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800',
+                chip: 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 dark:text-amber-200 dark:border-amber-800',
+                highlight: 'px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 font-bold',
+                borderTop: 'border-t-4 border-t-amber-500',
+                iconBg: 'bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400'
+            },
+            Verb: {
+                badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800',
+                chip: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 dark:text-emerald-200 dark:border-emerald-800',
+                highlight: 'px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold',
+                borderTop: 'border-t-4 border-t-emerald-500',
+                iconBg: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
+            }
+        };
+
+        const STORAGE_KEYS = {
+            xp: 'pos_studio_xp',
+            correct: 'pos_studio_correct',
+            theme: 'pos_studio_theme',
+            history: 'pos_studio_history',
+            categories: 'pos_studio_cat_stats'
+        };
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function defaultCategoryStats() {
+            return {
+                'Noun': { correct: 0, total: 0 },
+                'Pronoun': { correct: 0, total: 0 },
+                'Adjective': { correct: 0, total: 0 },
+                'Verb': { correct: 0, total: 0 },
+                'Rakit Kalimat': { correct: 0, total: 0 }
+            };
+        }
+
+        let dailyChartInstance = null;
+        let categoryChartInstance = null;
+
+        let appState = {
+            xp: parseInt(localStorage.getItem(STORAGE_KEYS.xp) || '0', 10) || 0,
+            correctCount: parseInt(localStorage.getItem(STORAGE_KEYS.correct) || '0', 10) || 0,
+            theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
+            dailyHistory: JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '{}'),
+            categoryStats: JSON.parse(localStorage.getItem(STORAGE_KEYS.categories) || 'null') || defaultCategoryStats(),
+            quizNumber: 0,
+            currentQuiz: null,
+            quizAnswered: false,
+            quizShuffleBags: {},
+            lastQuestionId: null,
+            builderIdx: 0,
+            builderAvailable: [],
+            builderSelected: []
+        };
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEYS.xp, String(appState.xp));
+            localStorage.setItem(STORAGE_KEYS.correct, String(appState.correctCount));
+            localStorage.setItem(STORAGE_KEYS.theme, appState.theme);
+            localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(appState.dailyHistory));
+            localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(appState.categoryStats));
+            document.getElementById('xp-display').textContent = `${appState.xp} XP`;
+            document.getElementById('correct-display').textContent = `${appState.correctCount} Benar`;
+        }
+
+        function recordAttempt(categoryKey, isCorrect, xpPoints) {
+            const today = getTodayKey();
+            if (!appState.dailyHistory[today]) {
+                appState.dailyHistory[today] = { xp: 0, correct: 0, total: 0 };
+            }
+            appState.dailyHistory[today].total += 1;
+            if (isCorrect) {
+                appState.dailyHistory[today].correct += 1;
+                appState.dailyHistory[today].xp += xpPoints;
+                appState.xp += xpPoints;
+                appState.correctCount += 1;
+            }
+
+            if (!appState.categoryStats[categoryKey]) {
+                appState.categoryStats[categoryKey] = { correct: 0, total: 0 };
+            }
+            appState.categoryStats[categoryKey].total += 1;
+            if (isCorrect) {
+                appState.categoryStats[categoryKey].correct += 1;
+            }
+            saveProgress();
+        }
+
+        function toggleResetConfirm(show) {
+            const bar = document.getElementById('reset-confirm-bar');
+            if (show) bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            appState.xp = 0;
+            appState.correctCount = 0;
+            appState.dailyHistory = {};
+            appState.categoryStats = defaultCategoryStats();
+            saveProgress();
+            toggleResetConfirm(false);
+            renderProgressView();
+            showToast('Semua data progress berhasil direset.');
+        }
+
+        // -----------------------------------------------------------
+        // 2. DARK / LIGHT MODE
+        // -----------------------------------------------------------
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (appState.theme === 'dark') {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+            applyTheme();
+            saveProgress();
+            if (!document.getElementById('view-progress').classList.contains('hidden')) {
+                renderProgressView();
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 3. TOAST & TEXT-TO-SPEECH (Web Speech API)
+        // -----------------------------------------------------------
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function speakText(text) {
+            const clean = (text || '').replace(/<[^>]*>/g, '').replace(/_{2,}/g, 'blank').trim();
+            if (!clean) return;
+            if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                showToast('Browser ini belum mendukung fitur Audio Text-to-Speech.');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(clean);
+                utter.lang = 'en-US';
+                utter.rate = 0.94;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                showToast('Audio pelafalan sedang tidak tersedia.');
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 3B. KAMUS LOKAL & POPOVER TERJEMAHAN PER KATA
+        // -----------------------------------------------------------
+        const NEUTRAL_POS_BADGE = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+
+        // Kamus offline lengkap untuk seluruh kata & frasa dalam aplikasi
+        const WORD_DICTIONARY = {
+            // Frasa multi-kata di Hero & Bedah Struktur Kalimat
+            'a fresh': { id: 'sebuah ... yang segar', pos: 'Adjective', note: 'a = sebuah, fresh = segar' },
+            'an interesting': { id: 'sebuah ... yang menarik', pos: 'Adjective', note: 'an = sebuah, interesting = menarik' },
+            'the smart': { id: '... yang pintar', pos: 'Adjective', note: 'the = itu, smart = pintar' },
+            'a long': { id: 'sebuah ... yang panjang', pos: 'Adjective', note: 'a = sebuah, long = panjang' },
+            'a beautiful': { id: 'sebuah ... yang indah', pos: 'Adjective', note: 'a = sebuah, beautiful = indah' },
+
+            // A
+            'a': { id: 'sebuah / seorang', pos: 'Article', note: 'Untuk kata benda tunggal berawalan bunyi konsonan' },
+            'above': { id: 'di atas', pos: 'Preposition' },
+            'access': { id: 'akses', pos: 'Noun' },
+            'active': { id: 'aktif', pos: 'Adjective' },
+            'adopted': { id: 'mengadopsi / menerapkan', pos: 'Verb', note: 'bentuk lampau dari "adopt"' },
+            'after': { id: 'setelah', pos: 'Preposition' },
+            'afternoon': { id: 'sore / siang', pos: 'Noun' },
+            'all': { id: 'semua', pos: 'Determiner' },
+            'an': { id: 'sebuah / seorang', pos: 'Article', note: 'Untuk kata benda tunggal berawalan bunyi vokal' },
+            'analysis': { id: 'analisis', pos: 'Noun' },
+            'analysts': { id: 'para analis', pos: 'Noun', note: 'bentuk jamak dari "analyst"' },
+            'and': { id: 'dan', pos: 'Conjunction' },
+            'answered': { id: 'menjawab', pos: 'Verb', note: 'bentuk lampau dari "answer"' },
+            'app': { id: 'aplikasi', pos: 'Noun' },
+            'apple': { id: 'apel', pos: 'Noun' },
+            'are': { id: 'adalah / berada', pos: 'Verb', note: 'to be untuk subjek jamak / you' },
+            'argument': { id: 'argumen / pendapat', pos: 'Noun' },
+            'artificial': { id: 'buatan', pos: 'Adjective' },
+            'assignment': { id: 'tugas', pos: 'Noun' },
+            'at': { id: 'di / pada', pos: 'Preposition' },
+            'avoid': { id: 'menghindari', pos: 'Verb' },
+            'award': { id: 'penghargaan', pos: 'Noun' },
+
+            // B
+            'basketball': { id: 'bola basket', pos: 'Noun' },
+            'beach': { id: 'pantai', pos: 'Noun' },
+            'beautiful': { id: 'indah / cantik', pos: 'Adjective' },
+            'became': { id: 'menjadi', pos: 'Verb', note: 'bentuk lampau dari "become"' },
+            'before': { id: 'sebelum', pos: 'Preposition' },
+            'between': { id: 'di antara (dua hal)', pos: 'Preposition' },
+            'big': { id: 'besar', pos: 'Adjective' },
+            'book': { id: 'buku', pos: 'Noun' },
+            'bought': { id: 'membeli', pos: 'Verb', note: 'bentuk lampau dari "buy"' },
+            'bridge': { id: 'jembatan', pos: 'Noun' },
+            'bright': { id: 'cerah / terang', pos: 'Adjective' },
+            'brilliant': { id: 'cemerlang / brilian', pos: 'Adjective' },
+            'brother': { id: 'saudara laki-laki', pos: 'Noun' },
+            'budi': { id: 'Budi (nama orang)', pos: 'Noun', note: 'Proper Noun' },
+            'bugs': { id: 'kesalahan kode / kutu program', pos: 'Noun', note: 'bentuk jamak dari "bug"' },
+            'build': { id: 'membangun', pos: 'Verb' },
+            'built': { id: 'membangun', pos: 'Verb', note: 'bentuk lampau dari "build"' },
+            'buys': { id: 'membeli', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal (he/she/it)' },
+            'by': { id: 'oleh / di dekat / sendiri', pos: 'Preposition' },
+
+            // C
+            'cake': { id: 'kue', pos: 'Noun' },
+            'calls': { id: 'menelepon / memanggil', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'calm': { id: 'tenang', pos: 'Adjective' },
+            'calmness': { id: 'ketenangan', pos: 'Noun' },
+            'can': { id: 'dapat / bisa', pos: 'Modal', note: 'diikuti Verb 1' },
+            'candidate': { id: 'kandidat / calon', pos: 'Noun' },
+            'careful': { id: 'hati-hati / teliti', pos: 'Adjective' },
+            'chef': { id: 'koki', pos: 'Noun' },
+            'chocolate': { id: 'cokelat', pos: 'Adjective', note: 'Noun sebagai penjelas kata "cake"' },
+            'claim': { id: 'klaim / pernyataan', pos: 'Noun' },
+            'clarity': { id: 'kejelasan', pos: 'Noun' },
+            'class': { id: 'kelas', pos: 'Noun' },
+            'classmates': { id: 'teman sekelas', pos: 'Noun', note: 'bentuk jamak dari "classmate"' },
+            'clear': { id: 'jelas', pos: 'Adjective' },
+            'clearly': { id: 'dengan jelas', pos: 'Adverb' },
+            'coach': { id: 'pelatih', pos: 'Noun' },
+            'coffee': { id: 'kopi', pos: 'Noun' },
+            'cold': { id: 'dingin', pos: 'Adjective' },
+            'collaborates': { id: 'berkolaborasi', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'colorful': { id: 'penuh warna / warna-warni', pos: 'Adjective' },
+            'committee': { id: 'komite / panitia', pos: 'Noun' },
+            'communicate': { id: 'berkomunikasi', pos: 'Verb' },
+            'communication': { id: 'komunikasi', pos: 'Noun' },
+            'communicative': { id: 'komunikatif', pos: 'Adjective' },
+            'company': { id: 'perusahaan', pos: 'Noun' },
+            'competitors': { id: 'para pesaing', pos: 'Noun', note: 'bentuk jamak dari "competitor"' },
+            'comprehend': { id: 'memahami', pos: 'Verb' },
+            'comprehension': { id: 'pemahaman', pos: 'Noun' },
+            'comprehensive': { id: 'menyeluruh / komprehensif', pos: 'Adjective' },
+            'conference': { id: 'konferensi', pos: 'Noun' },
+            'consistent': { id: 'konsisten', pos: 'Adjective' },
+            'cooks': { id: 'memasak', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'create': { id: 'membuat / menciptakan', pos: 'Verb' },
+            'creative': { id: 'kreatif', pos: 'Adjective' },
+            'crisis': { id: 'krisis', pos: 'Noun' },
+            'crucial': { id: 'sangat penting / krusial', pos: 'Adjective' },
+            'customer': { id: 'pelanggan', pos: 'Noun' },
+
+            // D
+            'data': { id: 'data', pos: 'Noun' },
+            'database': { id: 'basis data', pos: 'Noun' },
+            'day': { id: 'hari', pos: 'Noun' },
+            'deadline': { id: 'tenggat waktu', pos: 'Noun' },
+            'debate': { id: 'debat', pos: 'Noun' },
+            'decide': { id: 'memutuskan', pos: 'Verb' },
+            'decision': { id: 'keputusan', pos: 'Noun' },
+            'delicious': { id: 'lezat', pos: 'Adjective' },
+            'department': { id: 'departemen / divisi', pos: 'Noun' },
+            'designed': { id: 'merancang', pos: 'Verb', note: 'bentuk lampau dari "design"' },
+            'despite': { id: 'meskipun', pos: 'Preposition' },
+            'developer': { id: 'pengembang', pos: 'Noun' },
+            'developers': { id: 'para pengembang', pos: 'Noun', note: 'bentuk jamak dari "developer"' },
+            'difficult': { id: 'sulit', pos: 'Adjective' },
+            'director': { id: 'direktur', pos: 'Noun' },
+            'discuss': { id: 'berdiskusi / membahas', pos: 'Verb' },
+            'dish': { id: 'hidangan / masakan', pos: 'Noun' },
+            'dito': { id: 'Dito (nama orang)', pos: 'Noun', note: 'Proper Noun' },
+            'documentation': { id: 'dokumentasi', pos: 'Noun' },
+            'drink': { id: 'minum', pos: 'Verb' },
+            'drinks': { id: 'minum', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'during': { id: 'selama', pos: 'Preposition' },
+
+            // E
+            'eat': { id: 'makan', pos: 'Verb' },
+            'economic': { id: 'ekonomi (bersifat ekonomi)', pos: 'Adjective' },
+            'efficiency': { id: 'efisiensi', pos: 'Noun' },
+            'efficient': { id: 'efisien', pos: 'Adjective' },
+            'else': { id: 'lainnya', pos: 'Adverb' },
+            'engagement': { id: 'keterlibatan', pos: 'Noun' },
+            'engineer': { id: 'insinyur', pos: 'Noun' },
+            'engineers': { id: 'para insinyur', pos: 'Noun', note: 'bentuk jamak dari "engineer"' },
+            'english': { id: 'bahasa Inggris', pos: 'Noun' },
+            'enhance': { id: 'meningkatkan', pos: 'Verb' },
+            'enhancement': { id: 'peningkatan', pos: 'Noun' },
+            'entire': { id: 'seluruh', pos: 'Adjective' },
+            'essay': { id: 'esai / karangan', pos: 'Noun' },
+            'essential': { id: 'sangat penting / esensial', pos: 'Adjective' },
+            'evaluate': { id: 'mengevaluasi / menilai', pos: 'Verb' },
+            'evaluation': { id: 'evaluasi / penilaian', pos: 'Noun' },
+            'evening': { id: 'sore / malam hari', pos: 'Noun' },
+            'every': { id: 'setiap', pos: 'Determiner' },
+            'everyone': { id: 'setiap orang', pos: 'Pronoun' },
+            'evidence': { id: 'bukti', pos: 'Noun' },
+            'evident': { id: 'jelas / nyata', pos: 'Adjective' },
+            'expand': { id: 'memperluas', pos: 'Verb' },
+            'expansion': { id: 'ekspansi / perluasan', pos: 'Noun' },
+            'expansive': { id: 'luas / bersifat meluas', pos: 'Adjective' },
+            'explain': { id: 'menjelaskan', pos: 'Verb' },
+            'explains': { id: 'menjelaskan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'explanation': { id: 'penjelasan', pos: 'Noun' },
+
+            // F
+            'fair': { id: 'adil', pos: 'Adjective' },
+            'fast': { id: 'cepat', pos: 'Adjective' },
+            'faster': { id: 'lebih cepat', pos: 'Adverb' },
+            'father': { id: 'ayah', pos: 'Noun' },
+            'feature': { id: 'fitur', pos: 'Noun' },
+            'feels': { id: 'merasa', pos: 'Verb', note: 'Linking Verb, bentuk -s untuk subjek tunggal' },
+            'festival': { id: 'festival', pos: 'Noun' },
+            'files': { id: 'berkas / file', pos: 'Noun', note: 'bentuk jamak dari "file"' },
+            'final': { id: 'akhir / final', pos: 'Adjective' },
+            'flexibility': { id: 'fleksibilitas', pos: 'Noun' },
+            'flexible': { id: 'fleksibel / luwes', pos: 'Adjective' },
+            'football': { id: 'sepak bola', pos: 'Noun' },
+            'for': { id: 'untuk / selama', pos: 'Preposition' },
+            'fresh': { id: 'segar', pos: 'Adjective' },
+            'friend': { id: 'teman', pos: 'Noun' },
+            'friendly': { id: 'ramah', pos: 'Adjective' },
+            'friendship': { id: 'persahabatan', pos: 'Noun' },
+
+            // G
+            'gave': { id: 'memberi', pos: 'Verb', note: 'bentuk lampau dari "give"' },
+            'give': { id: 'memberi', pos: 'Verb' },
+            'good': { id: 'baik / bagus', pos: 'Adjective' },
+            'great': { id: 'hebat / bagus', pos: 'Adjective' },
+            'greeted': { id: 'menyapa', pos: 'Verb', note: 'bentuk lampau dari "greet"' },
+
+            // H
+            'happy': { id: 'bahagia / senang', pos: 'Adjective' },
+            'have': { id: 'memiliki / punya', pos: 'Verb' },
+            'he': { id: 'dia (laki-laki)', pos: 'Pronoun', note: 'Subject Pronoun' },
+            'healthcare': { id: 'layanan kesehatan', pos: 'Noun' },
+            'helped': { id: 'membantu', pos: 'Verb', note: 'bentuk lampau dari "help"' },
+            'helps': { id: 'membantu', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'her': { id: 'dia (perempuan) / -nya', pos: 'Pronoun', note: 'Object Pronoun atau Possessive Determiner' },
+            'herself': { id: 'dirinya sendiri (perempuan)', pos: 'Pronoun', note: 'Reflexive/Intensive Pronoun' },
+            'highly': { id: 'sangat', pos: 'Adverb' },
+            'him': { id: 'dia (laki-laki)', pos: 'Pronoun', note: 'Object Pronoun' },
+            'his': { id: 'miliknya (laki-laki)', pos: 'Pronoun', note: 'Possessive Determiner' },
+            'hot': { id: 'panas', pos: 'Adjective' },
+            'house': { id: 'rumah', pos: 'Noun' },
+            'hypothesis': { id: 'hipotesis / dugaan ilmiah', pos: 'Noun' },
+
+            // I
+            'i': { id: 'saya / aku', pos: 'Pronoun', note: 'Subject Pronoun' },
+            'idea': { id: 'ide / gagasan', pos: 'Noun' },
+            'impress': { id: 'mengesankan', pos: 'Verb' },
+            'impressed': { id: 'mengesankan / membuat kagum', pos: 'Verb', note: 'bentuk lampau dari "impress"' },
+            'impressive': { id: 'mengesankan', pos: 'Adjective' },
+            'in': { id: 'di / di dalam', pos: 'Preposition' },
+            'increasingly': { id: 'semakin', pos: 'Adverb' },
+            'indicates': { id: 'menunjukkan / mengindikasikan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'ingredients': { id: 'bahan-bahan', pos: 'Noun', note: 'bentuk jamak dari "ingredient"' },
+            'innovative': { id: 'inovatif', pos: 'Adjective' },
+            'intelligence': { id: 'kecerdasan', pos: 'Noun' },
+            'intense': { id: 'hebat / intens / berat', pos: 'Adjective' },
+            'interesting': { id: 'menarik', pos: 'Adjective' },
+            'international': { id: 'internasional', pos: 'Adjective' },
+            'investing': { id: 'berinvestasi', pos: 'Verb', note: 'bentuk -ing dari "invest"' },
+            'invited': { id: 'mengundang', pos: 'Verb', note: 'bentuk lampau dari "invite"' },
+            'is': { id: 'adalah / berada', pos: 'Verb', note: 'to be (Linking Verb) untuk subjek tunggal' },
+            'issue': { id: 'masalah / isu', pos: 'Noun' },
+            'it': { id: 'itu / benda tersebut', pos: 'Pronoun' },
+
+            // K
+            'kind': { id: 'baik hati', pos: 'Adjective' },
+            'kitchen': { id: 'dapur', pos: 'Noun' },
+
+            // L
+            'laptop': { id: 'laptop', pos: 'Noun' },
+            'last': { id: 'tadi / lalu', pos: 'Adjective' },
+            'lasts': { id: 'bertahan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'launch': { id: 'meluncurkan', pos: 'Verb' },
+            'leadership': { id: 'kepemimpinan', pos: 'Noun' },
+            'lesson': { id: 'pelajaran', pos: 'Noun' },
+            'letter': { id: 'surat', pos: 'Noun' },
+            'library': { id: 'perpustakaan', pos: 'Noun' },
+            'live': { id: 'tinggal', pos: 'Verb' },
+            'long': { id: 'panjang', pos: 'Adjective' },
+            'long-term': { id: 'jangka panjang', pos: 'Adjective' },
+            'looks': { id: 'tampak / terlihat', pos: 'Verb', note: 'Linking Verb' },
+
+            // M
+            'many': { id: 'banyak', pos: 'Determiner' },
+            'market': { id: 'pasar', pos: 'Noun' },
+            'match': { id: 'pertandingan', pos: 'Noun' },
+            'me': { id: 'saya / aku', pos: 'Pronoun', note: 'Object Pronoun' },
+            'meeting': { id: 'rapat / pertemuan', pos: 'Noun' },
+            'mentor': { id: 'mentor / pembimbing', pos: 'Noun' },
+            'met': { id: 'bertemu', pos: 'Verb', note: 'bentuk lampau dari "meet"' },
+            'mine': { id: 'milikku', pos: 'Pronoun', note: 'Possessive Pronoun' },
+            'misunderstandings': { id: 'kesalahpahaman', pos: 'Noun', note: 'bentuk jamak dari "misunderstanding"' },
+            'mobile': { id: 'seluler / bergerak', pos: 'Adjective' },
+            'modern': { id: 'modern', pos: 'Adjective' },
+            'monday': { id: 'hari Senin', pos: 'Noun' },
+            'month': { id: 'bulan', pos: 'Noun' },
+            'morning': { id: 'pagi', pos: 'Noun' },
+            'museum': { id: 'museum', pos: 'Noun' },
+            'music': { id: 'musik', pos: 'Noun' },
+            'must': { id: 'harus / wajib', pos: 'Modal', note: 'diikuti Verb 1' },
+            'my': { id: 'milikku / -ku', pos: 'Pronoun', note: 'Possessive Determiner' },
+
+            // N
+            'national': { id: 'nasional', pos: 'Adjective' },
+            'near': { id: 'dekat', pos: 'Preposition' },
+            'neat': { id: 'rapi', pos: 'Adjective' },
+            'neatly': { id: 'dengan rapi', pos: 'Adverb' },
+            'need': { id: 'membutuhkan', pos: 'Verb' },
+            'new': { id: 'baru', pos: 'Adjective' },
+            'next': { id: 'berikutnya / depan', pos: 'Adjective' },
+            'night': { id: 'malam', pos: 'Noun' },
+            'noon': { id: 'tengah hari / siang', pos: 'Noun' },
+            'notes': { id: 'catatan', pos: 'Noun', note: 'bentuk jamak dari "note"' },
+
+            // O
+            'of': { id: 'dari / tentang', pos: 'Preposition' },
+            'offers': { id: 'menawarkan / menyajikan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'operate': { id: 'mengoperasikan', pos: 'Verb' },
+            'optimized': { id: 'mengoptimalkan', pos: 'Verb', note: 'bentuk lampau dari "optimize"' },
+            'organized': { id: 'merapikan / mengatur', pos: 'Verb', note: 'bentuk lampau dari "organize"' },
+            'our': { id: 'milik kami', pos: 'Pronoun', note: 'Possessive Determiner' },
+            'ours': { id: 'milik kami', pos: 'Pronoun', note: 'Possessive Pronoun (tanpa diikuti Noun)' },
+
+            // P
+            'panel': { id: 'panel / dewan juri', pos: 'Noun' },
+            'park': { id: 'taman', pos: 'Noun' },
+            'partners': { id: 'mitra / rekanan', pos: 'Noun', note: 'bentuk jamak dari "partner"' },
+            'party': { id: 'pesta', pos: 'Noun' },
+            'pasta': { id: 'pasta', pos: 'Noun' },
+            'performance': { id: 'kinerja / performa', pos: 'Noun' },
+            'persuasive': { id: 'meyakinkan / persuasif', pos: 'Adjective' },
+            'planning': { id: 'perencanaan', pos: 'Noun' },
+            'play': { id: 'bermain', pos: 'Verb' },
+            'player': { id: 'pemain', pos: 'Noun' },
+            'plays': { id: 'bermain', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'please': { id: 'tolong / silakan', pos: 'Adverb' },
+            'policy': { id: 'kebijakan', pos: 'Noun' },
+            'praised': { id: 'memuji', pos: 'Verb', note: 'bentuk lampau dari "praise"' },
+            'prepared': { id: 'mempersiapkan', pos: 'Verb', note: 'bentuk lampau dari "prepare"' },
+            'presentation': { id: 'presentasi', pos: 'Noun' },
+            'presented': { id: 'mempresentasikan', pos: 'Verb', note: 'bentuk lampau dari "present"' },
+            'pressure': { id: 'tekanan', pos: 'Noun' },
+            'prioritizes': { id: 'memprioritaskan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'project': { id: 'proyek', pos: 'Noun' },
+            'proposal': { id: 'proposal / usulan', pos: 'Noun' },
+            'propose': { id: 'mengusulkan', pos: 'Verb' },
+            'prove': { id: 'membuktikan', pos: 'Verb' },
+            'provided': { id: 'menyediakan / memberikan', pos: 'Verb', note: 'bentuk lampau dari "provide"' },
+
+            // Q
+            'quick': { id: 'cepat', pos: 'Adjective' },
+
+            // R
+            'rapid': { id: 'pesat / cepat', pos: 'Adjective' },
+            'reached': { id: 'mencapai', pos: 'Verb', note: 'bentuk lampau dari "reach"' },
+            'read': { id: 'membaca', pos: 'Verb' },
+            'reads': { id: 'membaca', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'ready': { id: 'siap', pos: 'Adjective' },
+            'reliable': { id: 'andal / dapat dipercaya', pos: 'Adjective' },
+            'remained': { id: 'tetap / bertahan', pos: 'Verb', note: 'Linking Verb, lampau dari "remain"' },
+            'remarkably': { id: 'dengan luar biasa', pos: 'Adverb' },
+            'remote': { id: 'jarak jauh', pos: 'Adjective' },
+            'report': { id: 'laporan', pos: 'Noun' },
+            'requires': { id: 'memerlukan', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'researcher': { id: 'peneliti', pos: 'Noun' },
+            'resolution': { id: 'penyelesaian / resolusi', pos: 'Noun' },
+            'resolve': { id: 'menyelesaikan', pos: 'Verb' },
+            'result': { id: 'hasil', pos: 'Noun' },
+            'rina': { id: 'Rina (nama orang)', pos: 'Noun', note: 'Proper Noun' },
+            'rise': { id: 'kenaikan', pos: 'Noun' },
+            'risks': { id: 'risiko-risiko', pos: 'Noun', note: 'bentuk jamak dari "risk"' },
+            'running': { id: 'berlari', pos: 'Verb', note: 'bentuk -ing dari "run"' },
+
+            // S
+            'satisfaction': { id: 'kepuasan', pos: 'Noun' },
+            'satisfied': { id: 'puas', pos: 'Adjective' },
+            'satisfy': { id: 'memuaskan', pos: 'Verb' },
+            'scarf': { id: 'syal', pos: 'Noun' },
+            'schedule': { id: 'jadwal', pos: 'Noun' },
+            'school': { id: 'sekolah', pos: 'Noun' },
+            'scientist': { id: 'ilmuwan', pos: 'Noun' },
+            'seat': { id: 'tempat duduk', pos: 'Noun' },
+            'selection': { id: 'pemilihan / seleksi', pos: 'Noun' },
+            'selective': { id: 'selektif', pos: 'Adjective' },
+            'selects': { id: 'memilih', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'seems': { id: 'tampak / terasa seperti', pos: 'Verb', note: 'Linking Verb' },
+            'shared': { id: 'membagikan', pos: 'Verb', note: 'bentuk lampau dari "share"' },
+            'she': { id: 'dia (perempuan)', pos: 'Pronoun', note: 'Subject Pronoun' },
+            'shine': { id: 'bersinar', pos: 'Verb' },
+            'significantly': { id: 'secara signifikan', pos: 'Adverb' },
+            'sister': { id: 'saudara perempuan', pos: 'Noun' },
+            'sky': { id: 'langit', pos: 'Noun' },
+            'smart': { id: 'pintar / cerdas', pos: 'Adjective' },
+            'software': { id: 'perangkat lunak', pos: 'Noun' },
+            'solid': { id: 'kuat / solid', pos: 'Adjective' },
+            'solve': { id: 'memecahkan / menyelesaikan', pos: 'Verb' },
+            'solved': { id: 'memecahkan / menyelesaikan', pos: 'Verb', note: 'bentuk lampau dari "solve"' },
+            'sounded': { id: 'terdengar', pos: 'Verb', note: 'Linking Verb, lampau dari "sound"' },
+            'soup': { id: 'sup', pos: 'Noun' },
+            'space': { id: 'ruang', pos: 'Noun' },
+            'spacious': { id: 'luas', pos: 'Adjective' },
+            'stability': { id: 'stabilitas', pos: 'Noun' },
+            'stabilize': { id: 'menstabilkan', pos: 'Verb' },
+            'stable': { id: 'stabil', pos: 'Adjective' },
+            'station': { id: 'stasiun', pos: 'Noun' },
+            'steady': { id: 'stabil / terus-menerus', pos: 'Adjective' },
+            'strategy': { id: 'strategi', pos: 'Noun' },
+            'strong': { id: 'kuat', pos: 'Adjective' },
+            'student': { id: 'siswa / mahasiswa', pos: 'Noun' },
+            'students': { id: 'para siswa', pos: 'Noun', note: 'bentuk jamak dari "student"' },
+            'study': { id: 'belajar', pos: 'Verb' },
+            'sun': { id: 'matahari', pos: 'Noun' },
+            'support': { id: 'mendukung', pos: 'Verb' },
+            'surprised': { id: 'mengejutkan', pos: 'Verb', note: 'bentuk lampau dari "surprise"' },
+            'sustainable': { id: 'berkelanjutan', pos: 'Adjective' },
+            'sweet': { id: 'manis', pos: 'Adjective' },
+            'system': { id: 'sistem', pos: 'Noun' },
+
+            // T
+            'tall': { id: 'tinggi', pos: 'Adjective' },
+            'tastes': { id: 'terasa', pos: 'Verb', note: 'Linking Verb' },
+            'teacher': { id: 'guru', pos: 'Noun' },
+            'team': { id: 'tim', pos: 'Noun' },
+            'teams': { id: 'tim-tim', pos: 'Noun', note: 'bentuk jamak dari "team"' },
+            'technical': { id: 'teknis', pos: 'Adjective' },
+            'that': { id: 'itu', pos: 'Determiner' },
+            'the': { id: 'itu / tersebut', pos: 'Article', note: 'Penunjuk kata benda spesifik' },
+            'their': { id: 'milik mereka', pos: 'Pronoun', note: 'Possessive Determiner' },
+            'them': { id: 'mereka', pos: 'Pronoun', note: 'Object Pronoun' },
+            'themselves': { id: 'diri mereka sendiri', pos: 'Pronoun', note: 'Reflexive Pronoun' },
+            'they': { id: 'mereka', pos: 'Pronoun', note: 'Subject Pronoun' },
+            'think': { id: 'berpikir', pos: 'Verb' },
+            'this': { id: 'ini', pos: 'Determiner' },
+            'tight': { id: 'ketat / mepet', pos: 'Adjective' },
+            'to': { id: 'ke / untuk / kepada', pos: 'Preposition' },
+            'today': { id: 'hari ini', pos: 'Adverb' },
+            'together': { id: 'bersama-sama', pos: 'Adverb' },
+            'tonight': { id: 'malam ini', pos: 'Adverb' },
+            'too': { id: 'terlalu / juga', pos: 'Adverb' },
+            'transforms': { id: 'mengubah / mentransformasi', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+            'trends': { id: 'tren', pos: 'Noun', note: 'bentuk jamak dari "trend"' },
+
+            // U
+            'us': { id: 'kami / kita', pos: 'Pronoun', note: 'Object Pronoun' },
+            'use': { id: 'penggunaan', pos: 'Noun', note: 'bisa juga berarti "menggunakan" (Verb)' },
+            'user': { id: 'pengguna', pos: 'Noun' },
+
+            // V
+            'very': { id: 'sangat', pos: 'Adverb' },
+            'visit': { id: 'mengunjungi', pos: 'Verb' },
+            'visited': { id: 'mengunjungi', pos: 'Verb', note: 'bentuk lampau dari "visit"' },
+
+            // W
+            'walk': { id: 'berjalan', pos: 'Verb' },
+            'was': { id: 'adalah (lampau)', pos: 'Verb', note: 'to be lampau untuk subjek tunggal' },
+            'water': { id: 'air', pos: 'Noun' },
+            'we': { id: 'kami / kita', pos: 'Pronoun', note: 'Subject Pronoun' },
+            'which': { id: 'yang (untuk benda/hal)', pos: 'Pronoun', note: 'Relative Pronoun' },
+            'who': { id: 'yang (untuk orang)', pos: 'Pronoun', note: 'Relative Pronoun' },
+            'will': { id: 'akan', pos: 'Modal', note: 'diikuti Verb 1' },
+            'window': { id: 'jendela', pos: 'Noun' },
+            'with': { id: 'dengan', pos: 'Preposition' },
+            'won': { id: 'memenangkan', pos: 'Verb', note: 'bentuk lampau dari "win"' },
+            'wore': { id: 'memakai / mengenakan', pos: 'Verb', note: 'bentuk lampau dari "wear"' },
+            'workflow': { id: 'alur kerja', pos: 'Noun' },
+            'write': { id: 'menulis', pos: 'Verb' },
+            'writer': { id: 'penulis', pos: 'Noun' },
+            'writes': { id: 'menulis', pos: 'Verb', note: 'bentuk -s untuk subjek tunggal' },
+
+            // Y
+            'years': { id: 'tahun', pos: 'Noun', note: 'bentuk jamak dari "year"' },
+            'yesterday': { id: 'kemarin', pos: 'Adverb' },
+            'you': { id: 'kamu / Anda', pos: 'Pronoun' },
+            'your': { id: 'milikmu / milik Anda', pos: 'Pronoun', note: 'Possessive Determiner' }
+        };
+
+        function cleanWordDisplay(raw) {
+            return (raw || '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').trim();
+        }
+
+        function normalizeWordKey(raw) {
+            return cleanWordDisplay(raw).toLowerCase();
+        }
+
+        function lookupWord(raw) {
+            const cleaned = cleanWordDisplay(raw);
+            const key = cleaned.toLowerCase();
+            if (!key) return null;
+            const entry = WORD_DICTIONARY[key];
+            if (entry) {
+                return { display: cleaned, id: entry.id, pos: entry.pos || null, note: entry.note || '' };
+            }
+            return { display: cleaned, id: 'Terjemahan belum tersedia di kamus lokal.', pos: null, note: '' };
+        }
+
+        function escapeForAttr(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
+        }
+
+        // Memecah teks polos menjadi elemen kata yang dapat diklik satu per satu
+        function renderClickablePlainText(text, mode = 'normal', wordClass = 'lookup-word') {
+            if (!text) return '';
+            return text.split(/(\s+)/).map(part => {
+                if (!part || /^\s+$/.test(part)) return part;
+                const match = part.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$/);
+                if (!match) return part;
+                const [, lead, word, trail] = match;
+                const safeWord = escapeForAttr(word);
+                let handler = `handleWordClick(event, '${safeWord}')`;
+                if (mode === 'quizPrompt') {
+                    handler = `handleQuizPromptWordClick(event, '${safeWord}')`;
+                }
+                return `${lead}<span class="${wordClass}" onclick="${handler}" title="Klik untuk arti & suara">${word}</span>${trail}`;
+            }).join('');
+        }
+
+        // Memecah contoh kalimat HTML dengan mempertahankan sorotan kelas kata (<span class="hl">)
+        function renderClickableSentenceHtml(enHtml, highlightClass) {
+            const segments = enHtml.split(/(<span class="hl">.*?<\/span>)/g);
+            return segments.map(seg => {
+                const m = seg.match(/^<span class="hl">(.*?)<\/span>$/);
+                if (m) {
+                    return `<span class="${highlightClass}">${renderClickablePlainText(m[1], 'normal')}</span>`;
+                }
+                return renderClickablePlainText(seg, 'normal');
+            }).join('');
+        }
+
+        function showWordTranslation(rawWord, sourceEl = null, options = {}) {
+            const info = lookupWord(rawWord);
+            if (!info) return;
+
+            const popover = document.getElementById('word-translation-popover');
+            const wordEl = document.getElementById('wt-word');
+            const posBadge = document.getElementById('wt-pos-badge');
+            const meaningEl = document.getElementById('wt-meaning');
+            const noteEl = document.getElementById('wt-note');
+            const speakBtn = document.getElementById('wt-speak-btn');
+
+            wordEl.textContent = info.display;
+            meaningEl.textContent = info.id;
+
+            // Sembunyikan label kelas kata jika diminta (misal: soal kuis belum dijawab)
+            if (info.pos && !options.hidePos) {
+                const st = POS_STYLES[info.pos];
+                posBadge.textContent = info.pos;
+                posBadge.className = `px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${st ? st.badge : NEUTRAL_POS_BADGE}`;
+            } else {
+                posBadge.className = 'hidden';
+                posBadge.textContent = '';
+            }
+
+            if (info.note && !options.hidePos) {
+                noteEl.textContent = info.note;
+                noteEl.classList.remove('hidden');
+            } else {
+                noteEl.textContent = '';
+                noteEl.classList.add('hidden');
+            }
+
+            speakBtn.onclick = (e) => {
+                e.stopPropagation();
+                speakText(info.display);
+            };
+
+            // Reset posisi & tampilkan sementara untuk mengukur dimensi akurat
+            popover.style.top = '';
+            popover.style.bottom = '';
+            popover.style.left = '';
+            popover.style.right = '';
+            popover.style.transform = '';
+            popover.classList.remove('hidden', 'pop-in');
+
+            const useBottomDock = options.preferBottom || !sourceEl || window.innerWidth < 640;
+            if (useBottomDock) {
+                popover.style.bottom = '16px';
+                popover.style.left = '50%';
+                popover.style.transform = 'translateX(-50%)';
+            } else {
+                const rect = sourceEl.getBoundingClientRect();
+                const popW = popover.offsetWidth || 288;
+                const popH = popover.offsetHeight || 112;
+                const gap = 10;
+
+                // Prioritaskan muncul di atas kata; pindah ke bawah jika mepet atas
+                let top = rect.top - popH - gap;
+                if (top < 12) {
+                    top = rect.bottom + gap;
+                }
+                if (top + popH > window.innerHeight - 12) {
+                    top = Math.max(12, window.innerHeight - popH - 12);
+                }
+
+                let left = rect.left + (rect.width / 2) - (popW / 2);
+                left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+
+                popover.style.top = `${top}px`;
+                popover.style.left = `${left}px`;
+            }
+
+            // Re-trigger animasi popIn dengan mulus
+            void popover.offsetWidth;
+            popover.classList.add('pop-in');
+        }
+
+        function hideWordTranslation() {
+            const popover = document.getElementById('word-translation-popover');
+            if (popover) popover.classList.add('hidden');
+        }
+
+        function handleWordClick(event, rawWord, hidePos = false) {
+            if (event) event.stopPropagation();
+            const info = lookupWord(rawWord);
+            if (!info) return;
+            speakText(info.display);
+            showWordTranslation(info.display, event ? event.currentTarget : null, { hidePos });
+        }
+
+        // Khusus kata di dalam kalimat soal kuis: otomatis sembunyikan POS saat Tebak Jenis Kata belum dijawab
+        function handleQuizPromptWordClick(event, rawWord) {
+            const q = appState.currentQuiz;
+            const hidePos = Boolean(q && q.type === 'identify' && !appState.quizAnswered);
+            handleWordClick(event, rawWord, hidePos);
+        }
+
+        // Khusus tombol terjemahan di samping opsi kuis: sembunyikan POS sebelum soal dijawab
+        function handleQuizOptionWordClick(event, rawWord) {
+            const hidePos = !appState.quizAnswered;
+            handleWordClick(event, rawWord, hidePos);
+        }
+
+        // Tutup popover saat klik di luar popover/kata atau menekan Escape
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('word-translation-popover');
+            if (!popover || popover.classList.contains('hidden')) return;
+            if (popover.contains(e.target)) return;
+            if (e.target.closest('.lookup-word, .lookup-word-on-dark, .tts-clickable, .word-chip')) return;
+            hideWordTranslation();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideWordTranslation();
+        });
+
+        // -----------------------------------------------------------
+        // 4. NAVIGASI TAB
+        // -----------------------------------------------------------
+        function switchTab(tabName) {
+            hideWordTranslation();
+            ['pembelajaran', 'kuis', 'rakit', 'progress'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    btn.className = 'nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = 'nav-tab flex-1 sm:flex-none px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors flex items-center justify-center gap-1.5';
+                }
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            if (tabName === 'progress') {
+                renderProgressView();
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 5. TAB 1: PEMBELAJARAN (DATA & RENDER)
+        // -----------------------------------------------------------
+        const learningData = [
+            {
+                key: 'Noun',
+                title: 'Noun (Kata Benda)',
+                icon: 'fa-cube',
+                definition: 'Kata yang menamai orang, tempat, benda, hewan, atau ide/konsep abstrak.',
+                rules: [
+                    'Berperan sebagai <strong>Subjek</strong> (di awal kalimat) atau <strong>Objek</strong> (setelah Verb).',
+                    'Sering diawali kata sandang (<em>a, an, the</em>) atau dijelaskan oleh <strong>Adjective</strong>.'
+                ],
+                vocab: ['student', 'teacher', 'book', 'coffee', 'library', 'idea', 'music', 'laptop'],
+                examples: [
+                    {
+                        enPlain: 'The teacher explains the lesson clearly.',
+                        enHtml: 'The <span class="hl">teacher</span> explains the <span class="hl">lesson</span> clearly.',
+                        id: 'Guru itu menjelaskan pelajaran dengan jelas.'
+                    },
+                    {
+                        enPlain: 'My brother bought a new laptop yesterday.',
+                        enHtml: 'My <span class="hl">brother</span> bought a new <span class="hl">laptop</span> yesterday.',
+                        id: 'Kakak laki-lakiku membeli sebuah laptop baru kemarin.'
+                    }
+                ]
+            },
+            {
+                key: 'Pronoun',
+                title: 'Pronoun (Kata Ganti)',
+                icon: 'fa-user-tag',
+                definition: 'Kata yang menggantikan Noun (Kata Benda) agar kalimat tidak mengulang nama yang sama terus-menerus.',
+                rules: [
+                    '<strong>Subject Pronoun</strong> (<em>I, you, he, she, it, we, they</em>) diletakkan sebelum Verb.',
+                    '<strong>Object Pronoun</strong> (<em>me, you, him, her, it, us, them</em>) diletakkan setelah Verb atau preposisi.'
+                ],
+                vocab: ['I', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them'],
+                examples: [
+                    {
+                        enPlain: 'She calls him every evening.',
+                        enHtml: '<span class="hl">She</span> calls <span class="hl">him</span> every evening.',
+                        id: 'Dia (perempuan) menelepon dia (laki-laki) setiap sore.'
+                    },
+                    {
+                        enPlain: 'They invited us to the party.',
+                        enHtml: '<span class="hl">They</span> invited <span class="hl">us</span> to the party.',
+                        id: 'Mereka mengundang kami ke pesta itu.'
+                    }
+                ]
+            },
+            {
+                key: 'Adjective',
+                title: 'Adjective (Kata Sifat)',
+                icon: 'fa-sparkles',
+                definition: 'Kata yang menjelaskan sifat, ukuran, warna, atau kondisi dari Noun atau Pronoun.',
+                rules: [
+                    'Diletakkan <strong>sebelum Noun</strong> (contoh: <em>a <u>smart</u> student</em>, <em><u>hot</u> coffee</em>).',
+                    'Diletakkan <strong>setelah to be / linking verb</strong> (contoh: <em>The movie is <u>exciting</u></em>).'
+                ],
+                vocab: ['smart', 'happy', 'delicious', 'fast', 'tall', 'beautiful', 'interesting', 'cold'],
+                examples: [
+                    {
+                        enPlain: 'She reads an interesting book.',
+                        enHtml: 'She reads an <span class="hl">interesting</span> book.',
+                        id: 'Dia membaca sebuah buku yang menarik.'
+                    },
+                    {
+                        enPlain: 'The coffee is very hot today.',
+                        enHtml: 'The coffee is very <span class="hl">hot</span> today.',
+                        id: 'Kopi itu sangat panas hari ini.'
+                    }
+                ]
+            },
+            {
+                key: 'Verb',
+                title: 'Verb (Kata Kerja)',
+                icon: 'fa-bolt',
+                definition: 'Kata yang menunjukkan tindakan/aksi (Action Verb) atau keadaan/penghubung (Linking Verb).',
+                rules: [
+                    '<strong>Action Verb</strong>: menunjukkan aktivitas nyata (<em>run, write, eat, study, play</em>).',
+                    '<strong>Linking Verb</strong>: menghubungkan subjek dengan sifat/identitas (<em>is, am, are, seems, feels</em>).'
+                ],
+                vocab: ['study', 'write', 'reads', 'play', 'drink', 'create', 'is', 'feels'],
+                examples: [
+                    {
+                        enPlain: 'We study English every morning.',
+                        enHtml: 'We <span class="hl">study</span> English every morning.',
+                        id: 'Kami belajar bahasa Inggris setiap pagi.'
+                    },
+                    {
+                        enPlain: 'He feels happy with the result.',
+                        enHtml: 'He <span class="hl">feels</span> happy with the result.',
+                        id: 'Dia merasa senang dengan hasilnya.'
+                    }
+                ]
+            }
+        ];
+
+        const sentenceAnatomyData = [
+            {
+                full: 'She reads an interesting book.',
+                meaning: 'Dia membaca sebuah buku yang menarik.',
+                parts: [
+                    { text: 'She', pos: 'Pronoun', role: 'Subjek kalimat (Subject Pronoun) yang menggantikan nama orang perempuan.' },
+                    { text: 'reads', pos: 'Verb', role: 'Kata kerja aksi (Action Verb) yang menyatakan aktivitas membaca.' },
+                    { text: 'an interesting', pos: 'Adjective', role: 'Kata sifat (Adjective) yang menerangkan sifat dari kata benda "book".' },
+                    { text: 'book', pos: 'Noun', role: 'Kata benda (Noun) yang berperan sebagai objek dari kata kerja "reads".' }
+                ]
+            },
+            {
+                full: 'They drink cold water.',
+                meaning: 'Mereka minum air dingin.',
+                parts: [
+                    { text: 'They', pos: 'Pronoun', role: 'Subject Pronoun jamak yang menggantikan sekelompok orang.' },
+                    { text: 'drink', pos: 'Verb', role: 'Action Verb yang menunjukkan tindakan minum.' },
+                    { text: 'cold', pos: 'Adjective', role: 'Adjective yang menjelaskan suhu dari kata benda "water".' },
+                    { text: 'water', pos: 'Noun', role: 'Uncountable Noun (kata benda) yang menjadi objek kalimat.' }
+                ]
+            },
+            {
+                full: 'The smart student writes a long essay.',
+                meaning: 'Siswa yang pintar itu menulis sebuah esai panjang.',
+                parts: [
+                    { text: 'The smart', pos: 'Adjective', role: 'Adjective yang menjelaskan kualitas dari subjek "student".' },
+                    { text: 'student', pos: 'Noun', role: 'Noun (orang) yang berperan sebagai subjek kalimat.' },
+                    { text: 'writes', pos: 'Verb', role: 'Action Verb dalam bentuk present tense untuk subjek tunggal.' },
+                    { text: 'a long', pos: 'Adjective', role: 'Adjective yang menjelaskan ukuran/panjang dari "essay".' },
+                    { text: 'essay', pos: 'Noun', role: 'Noun yang menjadi objek hasil tindakan menulis.' }
+                ]
+            },
+            {
+                full: 'We visit a beautiful museum.',
+                meaning: 'Kami mengunjungi sebuah museum yang indah.',
+                parts: [
+                    { text: 'We', pos: 'Pronoun', role: 'Subject Pronoun jamak untuk pembicara bersama orang lain.' },
+                    { text: 'visit', pos: 'Verb', role: 'Action Verb yang menyatakan aktivitas berkunjung.' },
+                    { text: 'a beautiful', pos: 'Adjective', role: 'Adjective yang menggambarkan keindahan "museum".' },
+                    { text: 'museum', pos: 'Noun', role: 'Noun (tempat) yang berperan sebagai objek kalimat.' }
+                ]
+            }
+        ];
+
+        // Pass indices instead of raw text so quotes in `role` never break HTML onclick attributes
+        function showAnatomyDetail(sentIdx, partIdx, event) {
+            if (event) event.stopPropagation();
+            const sent = sentenceAnatomyData[sentIdx];
+            if (!sent || !sent.parts[partIdx]) return;
+            const part = sent.parts[partIdx];
+            const info = lookupWord(part.text);
+
+            speakText(part.text);
+            showWordTranslation(part.text, event ? event.currentTarget : null);
+
+            const box = document.getElementById('anatomy-detail-box');
+            const st = POS_STYLES[part.pos] || POS_STYLES.Noun;
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="font-extrabold text-sm">"${part.text}"</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.badge}">${part.pos}</span>
+                    ${info ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300">Arti: ${info.id}</span>` : ''}
+                </div>
+                <p class="leading-relaxed">${part.role}</p>
+            `;
+        }
+
+        function renderLearningTab() {
+            const cardsContainer = document.getElementById('learning-cards-container');
+            cardsContainer.innerHTML = learningData.map(item => {
+                const st = POS_STYLES[item.key];
+                return `
+                    <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 ${st.borderTop} p-5 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl ${st.iconBg} flex items-center justify-center">
+                                        <i class="fa-solid ${item.icon}"></i>
+                                    </span>
+                                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">${item.title}</h3>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st.badge}">${item.key}</span>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.definition}</p>
+
+                            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                                ${item.rules.map(r => `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-[10px] mt-1 text-indigo-500"></i><span>${r}</span></li>`).join('')}
+                            </ul>
+
+                            <!-- Kosakata Clickable TTS -->
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kosakata Contoh (Klik untuk suara & arti):</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${item.vocab.map(word => `
+                                        <button type="button" onclick="handleWordClick(event, '${escapeForAttr(word)}')" class="tts-clickable px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${st.chip}">
+                                            <span>${word}</span>
+                                            <i class="fa-solid fa-volume-high text-[10px] opacity-70"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh Kalimat Clickable TTS & Terjemahan Per Kata -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Contoh Kalimat (Klik kata untuk arti, ikon speaker untuk penuh):</p>
+                            ${item.examples.map(ex => {
+                                const htmlClickable = renderClickableSentenceHtml(ex.enHtml, st.highlight);
+                                const safeText = escapeForAttr(ex.enPlain);
+                                return `
+                                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-2.5">
+                                        <div>
+                                            <p class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">${htmlClickable}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${ex.id}</p>
+                                        </div>
+                                        <button type="button" onclick="speakText('${safeText}')" title="Dengarkan kalimat penuh" class="tts-clickable shrink-0 w-7 h-7 rounded-lg bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Render Bedah Struktur Kalimat
+            const anatomyContainer = document.getElementById('sentence-anatomy-container');
+            anatomyContainer.innerHTML = sentenceAnatomyData.map((sent, idx) => {
+                const safeFull = escapeForAttr(sent.full);
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Kalimat #${idx + 1} • <em>${sent.meaning}</em></span>
+                            <button type="button" onclick="speakText('${safeFull}')" class="tts-clickable px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-volume-high"></i> Dengar Penuh
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${sent.parts.map((p, partIdx) => {
+                                const st = POS_STYLES[p.pos];
+                                return `
+                                    <button type="button" onclick="showAnatomyDetail(${idx}, ${partIdx}, event)" class="tts-clickable px-3 py-2 rounded-xl border ${st.chip} flex flex-col items-start">
+                                        <span class="text-sm font-bold flex items-center gap-1.5">
+                                            ${p.text} <i class="fa-solid fa-volume-high text-[10px] opacity-65"></i>
+                                        </span>
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">${p.pos}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // -----------------------------------------------------------
+        // 6. TAB 2: KUIS GENERATOR OTOMATIS (64+ SOAL & ANTI-ULANG)
+        // -----------------------------------------------------------
+        const quizBank = [
+            // ==================== NOUN (IDENTIFY) ====================
+            { id: 'n_id_1', type: 'identify', pos: 'Noun', level: 'Pemula', sentence: 'The [teacher] explains the lesson clearly.', target: 'teacher', explanation: '<strong>"teacher"</strong> adalah <strong>Noun (Kata Benda)</strong> karena merujuk pada orang/profesi sebagai subjek.' },
+            { id: 'n_id_2', type: 'identify', pos: 'Noun', level: 'Pemula', sentence: 'She bought a new [laptop] yesterday.', target: 'laptop', explanation: '<strong>"laptop"</strong> adalah <strong>Noun (Kata Benda)</strong> yang menjadi objek setelah kata kerja "bought".' },
+            { id: 'n_id_3', type: 'identify', pos: 'Noun', level: 'Menengah', sentence: 'Their [friendship] lasts for many years.', target: 'friendship', explanation: '<strong>"friendship"</strong> adalah <strong>Abstract Noun (Kata Benda Abstrak)</strong> yang menjadi subjek kalimat.' },
+            { id: 'n_id_4', type: 'identify', pos: 'Noun', level: 'Menengah', sentence: 'We visited the national [library] this morning.', target: 'library', explanation: '<strong>"library"</strong> adalah <strong>Noun (Kata Benda)</strong> yang menamai sebuah tempat.' },
+            { id: 'n_id_5', type: 'identify', pos: 'Noun', level: 'Lanjutan', sentence: 'Strong [leadership] is essential during a crisis.', target: 'leadership', explanation: '<strong>"leadership"</strong> adalah <strong>Abstract Noun</strong> (berakhiran -ship) yang menjadi subjek kalimat.' },
+            { id: 'n_id_6', type: 'identify', pos: 'Noun', level: 'Lanjutan', sentence: 'The committee reached a final [decision] last night.', target: 'decision', explanation: '<strong>"decision"</strong> adalah <strong>Noun</strong> (berakhiran -sion) yang dijelaskan oleh Adjective "final".' },
+            { id: 'n_id_7', type: 'identify', pos: 'Noun', level: 'Lanjutan', sentence: 'Artificial [intelligence] transforms modern healthcare.', target: 'intelligence', explanation: '<strong>"intelligence"</strong> adalah <strong>Abstract Noun</strong> yang diterangkan oleh Adjective "Artificial".' },
+            { id: 'n_id_8', type: 'identify', pos: 'Noun', level: 'Lanjutan', sentence: 'The scientist presented her [hypothesis] at the conference.', target: 'hypothesis', explanation: '<strong>"hypothesis"</strong> adalah <strong>Noun</strong> (konsep ilmiah) yang menjadi objek kata kerja "presented".' },
+
+            // ==================== NOUN (FILL BLANK) ====================
+            { id: 'n_fb_1', type: 'fillBlank', pos: 'Noun', level: 'Pemula', sentence: 'I read an interesting ___ every night.', fullCorrect: 'I read an interesting book every night.', correct: 'book', distractors: ['read', 'happy', 'they'], explanation: 'Setelah Adjective "interesting", kita membutuhkan <strong>Noun (Kata Benda)</strong> sebagai objek, yaitu <strong>"book"</strong>.' },
+            { id: 'n_fb_2', type: 'fillBlank', pos: 'Noun', level: 'Pemula', sentence: 'My father drinks hot ___ in the morning.', fullCorrect: 'My father drinks hot coffee in the morning.', correct: 'coffee', distractors: ['drink', 'sweet', 'him'], explanation: 'Setelah Adjective "hot", kata yang tepat untuk melengkapi objek adalah <strong>Noun</strong> <strong>"coffee"</strong>.' },
+            { id: 'n_fb_3', type: 'fillBlank', pos: 'Noun', level: 'Menengah', sentence: 'Good ___ helps teams avoid misunderstandings.', fullCorrect: 'Good communication helps teams avoid misunderstandings.', correct: 'communication', distractors: ['communicate', 'communicative', 'us'], explanation: 'Setelah Adjective "Good" di posisi subjek, dibutuhkan <strong>Noun</strong> yaitu <strong>"communication"</strong>.' },
+            { id: 'n_fb_4', type: 'fillBlank', pos: 'Noun', level: 'Menengah', sentence: 'She shared a brilliant ___ during the meeting.', fullCorrect: 'She shared a brilliant idea during the meeting.', correct: 'idea', distractors: ['think', 'creative', 'them'], explanation: 'Frasa "a brilliant ___" memerlukan <strong>Noun</strong> sebagai objek, yaitu <strong>"idea"</strong>.' },
+            { id: 'n_fb_5', type: 'fillBlank', pos: 'Noun', level: 'Lanjutan', sentence: 'The company prioritizes customer ___ above all else.', fullCorrect: 'The company prioritizes customer satisfaction above all else.', correct: 'satisfaction', distractors: ['satisfy', 'satisfied', 'they'], explanation: 'Objek setelah "customer" membutuhkan <strong>Abstract Noun</strong>, yaitu <strong>"satisfaction"</strong> (kepuasan).' },
+            { id: 'n_fb_6', type: 'fillBlank', pos: 'Noun', level: 'Lanjutan', sentence: 'Economic ___ requires consistent long-term planning.', fullCorrect: 'Economic stability requires consistent long-term planning.', correct: 'stability', distractors: ['stable', 'stabilize', 'we'], explanation: 'Setelah Adjective "Economic", posisi subjek memerlukan <strong>Noun</strong> yaitu <strong>"stability"</strong>.' },
+            { id: 'n_fb_7', type: 'fillBlank', pos: 'Noun', level: 'Lanjutan', sentence: 'The researcher provided strong ___ to support the claim.', fullCorrect: 'The researcher provided strong evidence to support the claim.', correct: 'evidence', distractors: ['evident', 'prove', 'her'], explanation: 'Setelah Adjective "strong", dibutuhkan <strong>Noun</strong> sebagai objek, yaitu <strong>"evidence"</strong> (bukti).' },
+            { id: 'n_fb_8', type: 'fillBlank', pos: 'Noun', level: 'Lanjutan', sentence: 'Their rapid ___ in the market surprised competitors.', fullCorrect: 'Their rapid expansion in the market surprised competitors.', correct: 'expansion', distractors: ['expand', 'expansive', 'them'], explanation: 'Setelah "Their rapid", kata yang tepat untuk menjadi inti subjek adalah <strong>Noun</strong> <strong>"expansion"</strong>.' },
+
+            // ==================== PRONOUN (IDENTIFY) ====================
+            { id: 'p_id_1', type: 'identify', pos: 'Pronoun', level: 'Pemula', sentence: '[They] play football every afternoon.', target: 'They', explanation: '<strong>"They"</strong> adalah <strong>Subject Pronoun</strong> yang menggantikan sekelompok orang.' },
+            { id: 'p_id_2', type: 'identify', pos: 'Pronoun', level: 'Pemula', sentence: '[She] writes neat notes in class.', target: 'She', explanation: '<strong>"She"</strong> adalah <strong>Subject Pronoun</strong> untuk orang ketiga tunggal perempuan.' },
+            { id: 'p_id_3', type: 'identify', pos: 'Pronoun', level: 'Menengah', sentence: 'Please give [him] the report before noon.', target: 'him', explanation: '<strong>"him"</strong> adalah <strong>Object Pronoun</strong> yang diletakkan setelah kata kerja "give".' },
+            { id: 'p_id_4', type: 'identify', pos: 'Pronoun', level: 'Menengah', sentence: 'The coach praised [us] after the match.', target: 'us', explanation: '<strong>"us"</strong> adalah <strong>Object Pronoun</strong> untuk "we" yang menerima tindakan "praised".' },
+            { id: 'p_id_5', type: 'identify', pos: 'Pronoun', level: 'Lanjutan', sentence: 'The director designed the entire system [herself].', target: 'herself', explanation: '<strong>"herself"</strong> adalah <strong>Reflexive/Intensive Pronoun</strong> yang menekankan subjek "The director".' },
+            { id: 'p_id_6', type: 'identify', pos: 'Pronoun', level: 'Lanjutan', sentence: 'That seat by the window is [mine].', target: 'mine', explanation: '<strong>"mine"</strong> adalah <strong>Possessive Pronoun</strong> yang menyatakan kepemilikan tanpa diikuti Noun lagi.' },
+            { id: 'p_id_7', type: 'identify', pos: 'Pronoun', level: 'Lanjutan', sentence: 'The engineer [who] built this bridge won an award.', target: 'who', explanation: '<strong>"who"</strong> adalah <strong>Relative Pronoun</strong> yang merujuk pada subjek orang "The engineer".' },
+            { id: 'p_id_8', type: 'identify', pos: 'Pronoun', level: 'Lanjutan', sentence: 'The students prepared [themselves] for the final debate.', target: 'themselves', explanation: '<strong>"themselves"</strong> adalah <strong>Reflexive Pronoun</strong> yang merujuk kembali pada subjek jamak "The students".' },
+
+            // ==================== PRONOUN (FILL BLANK) ====================
+            { id: 'p_fb_1', type: 'fillBlank', pos: 'Pronoun', level: 'Pemula', sentence: 'Rina is my friend. ___ is very kind.', fullCorrect: 'Rina is my friend. She is very kind.', correct: 'She', distractors: ['Her', 'Kind', 'Plays'], explanation: 'Untuk menggantikan subjek perempuan tunggal "Rina", gunakan Subject Pronoun <strong>"She"</strong>.' },
+            { id: 'p_fb_2', type: 'fillBlank', pos: 'Pronoun', level: 'Pemula', sentence: 'Dito and I are classmates. ___ study together.', fullCorrect: 'Dito and I are classmates. We study together.', correct: 'We', distractors: ['Us', 'Our', 'Smart'], explanation: 'Subjek "Dito and I" digantikan oleh Subject Pronoun <strong>"We"</strong>.' },
+            { id: 'p_fb_3', type: 'fillBlank', pos: 'Pronoun', level: 'Menengah', sentence: 'The teacher helped ___ with the difficult assignment.', fullCorrect: 'The teacher helped us with the difficult assignment.', correct: 'us', distractors: ['we', 'our', 'study'], explanation: 'Setelah kata kerja "helped", gunakan <strong>Object Pronoun</strong> yaitu <strong>"us"</strong>.' },
+            { id: 'p_fb_4', type: 'fillBlank', pos: 'Pronoun', level: 'Menengah', sentence: 'I met Budi at the station and greeted ___.', fullCorrect: 'I met Budi at the station and greeted him.', correct: 'him', distractors: ['he', 'his', 'friendly'], explanation: 'Objek yang menggantikan "Budi" setelah kata kerja "greeted" adalah Object Pronoun <strong>"him"</strong>.' },
+            { id: 'p_fb_5', type: 'fillBlank', pos: 'Pronoun', level: 'Lanjutan', sentence: 'The team solved the technical issue by ___.', fullCorrect: 'The team solved the technical issue by themselves.', correct: 'themselves', distractors: ['they', 'their', 'solve'], explanation: 'Setelah preposisi "by" untuk menyatakan "sendiri", gunakan Reflexive Pronoun <strong>"themselves"</strong>.' },
+            { id: 'p_fb_6', type: 'fillBlank', pos: 'Pronoun', level: 'Lanjutan', sentence: 'Your proposal is solid, and ___ is ready too.', fullCorrect: 'Your proposal is solid, and ours is ready too.', correct: 'ours', distractors: ['our', 'we', 'propose'], explanation: 'Untuk menggantikan "our proposal" tanpa mengulang Noun, gunakan Possessive Pronoun <strong>"ours"</strong>.' },
+            { id: 'p_fb_7', type: 'fillBlank', pos: 'Pronoun', level: 'Lanjutan', sentence: 'Between you and ___, this deadline seems too tight.', fullCorrect: 'Between you and me, this deadline seems too tight.', correct: 'me', distractors: ['I', 'my', 'tight'], explanation: 'Setelah preposisi "Between", wajib menggunakan Object Pronoun <strong>"me"</strong> (bukan "I").' },
+            { id: 'p_fb_8', type: 'fillBlank', pos: 'Pronoun', level: 'Lanjutan', sentence: 'The candidate ___ answered clearly impressed the panel.', fullCorrect: 'The candidate who answered clearly impressed the panel.', correct: 'who', distractors: ['which', 'clear', 'impress'], explanation: 'Untuk merujuk pada orang ("The candidate") sebagai subjek klausa, gunakan Relative Pronoun <strong>"who"</strong>.' },
+
+            // ==================== ADJECTIVE (IDENTIFY) ====================
+            { id: 'a_id_1', type: 'identify', pos: 'Adjective', level: 'Pemula', sentence: 'He drinks [cold] water after running.', target: 'cold', explanation: '<strong>"cold"</strong> adalah <strong>Adjective (Kata Sifat)</strong> yang menjelaskan kondisi dari Noun "water".' },
+            { id: 'a_id_2', type: 'identify', pos: 'Adjective', level: 'Pemula', sentence: 'They live in a [big] house.', target: 'big', explanation: '<strong>"big"</strong> adalah <strong>Adjective</strong> yang menjelaskan ukuran dari Noun "house".' },
+            { id: 'a_id_3', type: 'identify', pos: 'Adjective', level: 'Menengah', sentence: 'The presentation was very [impressive].', target: 'impressive', explanation: '<strong>"impressive"</strong> adalah <strong>Adjective</strong> yang muncul setelah linking verb "was".' },
+            { id: 'a_id_4', type: 'identify', pos: 'Adjective', level: 'Menengah', sentence: 'She wore a [colorful] scarf to the festival.', target: 'colorful', explanation: '<strong>"colorful"</strong> adalah <strong>Adjective</strong> (berakhiran -ful) yang menerangkan Noun "scarf".' },
+            { id: 'a_id_5', type: 'identify', pos: 'Adjective', level: 'Lanjutan', sentence: 'We need a [sustainable] strategy for energy use.', target: 'sustainable', explanation: '<strong>"sustainable"</strong> adalah <strong>Adjective</strong> (berakhiran -able) yang menjelaskan Noun "strategy".' },
+            { id: 'a_id_6', type: 'identify', pos: 'Adjective', level: 'Lanjutan', sentence: 'His argument sounded remarkably [persuasive].', target: 'persuasive', explanation: '<strong>"persuasive"</strong> adalah <strong>Adjective</strong> yang melengkapi linking verb "sounded".' },
+            { id: 'a_id_7', type: 'identify', pos: 'Adjective', level: 'Lanjutan', sentence: 'The company adopted an [innovative] workflow.', target: 'innovative', explanation: '<strong>"innovative"</strong> adalah <strong>Adjective</strong> (berakhiran -ive) yang menerangkan Noun "workflow".' },
+            { id: 'a_id_8', type: 'identify', pos: 'Adjective', level: 'Lanjutan', sentence: 'Access to [reliable] data is crucial for analysts.', target: 'reliable', explanation: '<strong>"reliable"</strong> adalah <strong>Adjective</strong> yang menjelaskan kualitas Noun "data".' },
+
+            // ==================== ADJECTIVE (FILL BLANK) ====================
+            { id: 'a_fb_1', type: 'fillBlank', pos: 'Adjective', level: 'Pemula', sentence: 'This soup tastes very ___.', fullCorrect: 'This soup tastes very delicious.', correct: 'delicious', distractors: ['eat', 'kitchen', 'they'], explanation: 'Setelah linking verb "tastes", gunakan <strong>Adjective</strong> untuk menggambarkan rasa, yaitu <strong>"delicious"</strong>.' },
+            { id: 'a_fb_2', type: 'fillBlank', pos: 'Adjective', level: 'Pemula', sentence: 'The sky looks ___ today.', fullCorrect: 'The sky looks bright today.', correct: 'bright', distractors: ['shine', 'sun', 'us'], explanation: 'Setelah linking verb "looks", kata yang tepat adalah <strong>Adjective</strong> <strong>"bright"</strong>.' },
+            { id: 'a_fb_3', type: 'fillBlank', pos: 'Adjective', level: 'Menengah', sentence: 'They live in a ___ house near the beach.', fullCorrect: 'They live in a spacious house near the beach.', correct: 'spacious', distractors: ['space', 'build', 'them'], explanation: 'Sebelum Noun "house", kita membutuhkan <strong>Adjective</strong>, yaitu <strong>"spacious"</strong> (luas).' },
+            { id: 'a_fb_4', type: 'fillBlank', pos: 'Adjective', level: 'Menengah', sentence: 'He gave a very ___ explanation to the class.', fullCorrect: 'He gave a very clear explanation to the class.', correct: 'clear', distractors: ['explain', 'clarity', 'him'], explanation: 'Sebelum Noun "explanation", dibutuhkan <strong>Adjective</strong> yaitu <strong>"clear"</strong>.' },
+            { id: 'a_fb_5', type: 'fillBlank', pos: 'Adjective', level: 'Lanjutan', sentence: 'The new software is highly ___ for remote teams.', fullCorrect: 'The new software is highly efficient for remote teams.', correct: 'efficient', distractors: ['efficiency', 'operate', 'they'], explanation: 'Setelah "is highly", kita memerlukan <strong>Adjective</strong> yaitu <strong>"efficient"</strong> (bukan Noun "efficiency").' },
+            { id: 'a_fb_6', type: 'fillBlank', pos: 'Adjective', level: 'Lanjutan', sentence: 'She remained ___ despite the intense pressure.', fullCorrect: 'She remained calm despite the intense pressure.', correct: 'calm', distractors: ['calmness', 'decide', 'her'], explanation: 'Setelah linking verb "remained", gunakan <strong>Adjective</strong> yaitu <strong>"calm"</strong>.' },
+            { id: 'a_fb_7', type: 'fillBlank', pos: 'Adjective', level: 'Lanjutan', sentence: 'The report offers a ___ analysis of market trends.', fullCorrect: 'The report offers a comprehensive analysis of market trends.', correct: 'comprehensive', distractors: ['comprehend', 'comprehension', 'we'], explanation: 'Sebelum Noun "analysis", dibutuhkan <strong>Adjective</strong> yaitu <strong>"comprehensive"</strong> (menyeluruh).' },
+            { id: 'a_fb_8', type: 'fillBlank', pos: 'Adjective', level: 'Lanjutan', sentence: 'Their schedule became increasingly ___ before launch.', fullCorrect: 'Their schedule became increasingly flexible before launch.', correct: 'flexible', distractors: ['flexibility', 'adjust', 'them'], explanation: 'Setelah "became increasingly", diperlukan <strong>Adjective</strong> yaitu <strong>"flexible"</strong>.' },
+
+            // ==================== VERB (IDENTIFY) ====================
+            { id: 'v_id_1', type: 'identify', pos: 'Verb', level: 'Pemula', sentence: 'My sister [cooks] delicious pasta.', target: 'cooks', explanation: '<strong>"cooks"</strong> adalah <strong>Action Verb (Kata Kerja)</strong> yang menunjukkan tindakan memasak.' },
+            { id: 'v_id_2', type: 'identify', pos: 'Verb', level: 'Pemula', sentence: 'We [walk] to school every morning.', target: 'walk', explanation: '<strong>"walk"</strong> adalah <strong>Action Verb</strong> yang menyatakan aktivitas berjalan.' },
+            { id: 'v_id_3', type: 'identify', pos: 'Verb', level: 'Menengah', sentence: 'The students [discuss] the project together.', target: 'discuss', explanation: '<strong>"discuss"</strong> adalah <strong>Verb</strong> yang menyatakan aktivitas berdiskusi.' },
+            { id: 'v_id_4', type: 'identify', pos: 'Verb', level: 'Menengah', sentence: 'She [organized] the files neatly.', target: 'organized', explanation: '<strong>"organized"</strong> adalah <strong>Action Verb</strong> dalam bentuk lampau (Past Tense).' },
+            { id: 'v_id_5', type: 'identify', pos: 'Verb', level: 'Lanjutan', sentence: 'This new policy [seems] fair to everyone.', target: 'seems', explanation: '<strong>"seems"</strong> adalah <strong>Linking Verb</strong> yang menghubungkan subjek dengan kata sifat "fair".' },
+            { id: 'v_id_6', type: 'identify', pos: 'Verb', level: 'Lanjutan', sentence: 'The engineers [optimized] the database performance.', target: 'optimized', explanation: '<strong>"optimized"</strong> adalah <strong>Transitive Verb</strong> yang menyatakan tindakan mengoptimalkan objek.' },
+            { id: 'v_id_7', type: 'identify', pos: 'Verb', level: 'Lanjutan', sentence: 'Our department [collaborates] with international partners.', target: 'collaborates', explanation: '<strong>"collaborates"</strong> adalah <strong>Action Verb</strong> yang menyatakan tindakan berkolaborasi.' },
+            { id: 'v_id_8', type: 'identify', pos: 'Verb', level: 'Lanjutan', sentence: 'The data [indicates] a steady rise in user engagement.', target: 'indicates', explanation: '<strong>"indicates"</strong> adalah <strong>Verb</strong> yang berarti menunjukkan/mengindikasikan.' },
+
+            // ==================== VERB (FILL BLANK) ====================
+            { id: 'v_fb_1', type: 'fillBlank', pos: 'Verb', level: 'Pemula', sentence: 'We ___ English at school every Monday.', fullCorrect: 'We study English at school every Monday.', correct: 'study', distractors: ['student', 'smart', 'us'], explanation: 'Setelah subjek "We", kalimat membutuhkan <strong>Verb (Kata Kerja)</strong>, yaitu <strong>"study"</strong>.' },
+            { id: 'v_fb_2', type: 'fillBlank', pos: 'Verb', level: 'Pemula', sentence: 'They ___ basketball in the park.', fullCorrect: 'They play basketball in the park.', correct: 'play', distractors: ['player', 'active', 'them'], explanation: 'Setelah subjek "They", dibutuhkan <strong>Action Verb</strong> yaitu <strong>"play"</strong>.' },
+            { id: 'v_fb_3', type: 'fillBlank', pos: 'Verb', level: 'Menengah', sentence: 'She will ___ a letter to her mentor tonight.', fullCorrect: 'She will write a letter to her mentor tonight.', correct: 'write', distractors: ['writer', 'neat', 'her'], explanation: 'Setelah modal "will", wajib diikuti <strong>Verb 1</strong> yaitu <strong>"write"</strong>.' },
+            { id: 'v_fb_4', type: 'fillBlank', pos: 'Verb', level: 'Menengah', sentence: 'The chef ___ fresh ingredients for every dish.', fullCorrect: 'The chef selects fresh ingredients for every dish.', correct: 'selects', distractors: ['selection', 'selective', 'he'], explanation: 'Subjek tunggal "The chef" memerlukan <strong>Verb</strong> bentuk -s, yaitu <strong>"selects"</strong>.' },
+            { id: 'v_fb_5', type: 'fillBlank', pos: 'Verb', level: 'Lanjutan', sentence: 'The team will ___ a new mobile app next month.', fullCorrect: 'The team will launch a new mobile app next month.', correct: 'launch', distractors: ['modern', 'developer', 'they'], explanation: 'Setelah modal "will", wajib diikuti <strong>Verb 1</strong>, yaitu <strong>"launch"</strong> (meluncurkan).' },
+            { id: 'v_fb_6', type: 'fillBlank', pos: 'Verb', level: 'Lanjutan', sentence: 'Analysts must ___ the risks before investing.', fullCorrect: 'Analysts must evaluate the risks before investing.', correct: 'evaluate', distractors: ['evaluation', 'careful', 'them'], explanation: 'Setelah modal "must", wajib diikuti <strong>Verb 1</strong> yaitu <strong>"evaluate"</strong> (mengevaluasi).' },
+            { id: 'v_fb_7', type: 'fillBlank', pos: 'Verb', level: 'Lanjutan', sentence: 'Good documentation helps developers ___ bugs faster.', fullCorrect: 'Good documentation helps developers resolve bugs faster.', correct: 'resolve', distractors: ['resolution', 'quick', 'us'], explanation: 'Setelah struktur "helps + object", gunakan <strong>Verb 1</strong> yaitu <strong>"resolve"</strong> (menyelesaikan).' },
+            { id: 'v_fb_8', type: 'fillBlank', pos: 'Verb', level: 'Lanjutan', sentence: 'The new feature can ___ workflow efficiency significantly.', fullCorrect: 'The new feature can enhance workflow efficiency significantly.', correct: 'enhance', distractors: ['enhancement', 'efficient', 'it'], explanation: 'Setelah modal "can", wajib diikuti <strong>Verb 1</strong> yaitu <strong>"enhance"</strong> (meningkatkan).' }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Mekanisme Shuffle Bag Anti-Ulang per kombinasi filter
+        function getNextQuizItem(catFilter, levelFilter, typeFilter) {
+            const catMap = { noun: 'Noun', pronoun: 'Pronoun', adjective: 'Adjective', verb: 'Verb' };
+            const filterKey = `${catFilter}|${levelFilter}|${typeFilter}`;
+
+            const matchingPool = quizBank.filter(item => {
+                const matchCat = catFilter === 'all' || item.pos === catMap[catFilter];
+                const matchLvl = levelFilter === 'all' || item.level === levelFilter;
+                const matchType = typeFilter === 'all' || item.type === typeFilter;
+                return matchCat && matchLvl && matchType;
+            });
+
+            const safePool = matchingPool.length > 0 ? matchingPool : quizBank;
+
+            if (!appState.quizShuffleBags[filterKey] || appState.quizShuffleBags[filterKey].length === 0) {
+                let freshBag = shuffleArray(safePool);
+                // Pastikan item pertama di bag baru tidak sama dengan soal yang baru saja tampil
+                if (freshBag.length > 1 && freshBag[0].id === appState.lastQuestionId) {
+                    const swapIdx = Math.floor(Math.random() * (freshBag.length - 1)) + 1;
+                    [freshBag[0], freshBag[swapIdx]] = [freshBag[swapIdx], freshBag[0]];
+                }
+                appState.quizShuffleBags[filterKey] = freshBag;
+            }
+
+            const picked = appState.quizShuffleBags[filterKey].shift();
+            appState.lastQuestionId = picked.id;
+            return picked;
+        }
+
+        function buildDynamicQuiz(catFilter, levelFilter, typeFilter) {
+            const picked = getNextQuizItem(catFilter, levelFilter, typeFilter);
+
+            if (picked.type === 'identify') {
+                const cleanSentence = picked.sentence.replace(/\[|\]/g, '');
+                const [before, target, after] = picked.sentence.split(/\[(.*?)\]/);
+                const highlightedSentence = `${renderClickablePlainText(before || '', 'quizPrompt')}<span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-extrabold">${renderClickablePlainText(target || '', 'quizPrompt', 'lookup-word-on-dark')}</span>${renderClickablePlainText(after || '', 'quizPrompt')}`;
+                const posOptions = shuffleArray(['Noun', 'Pronoun', 'Adjective', 'Verb']);
+                return {
+                    type: 'identify',
+                    statCategory: picked.pos,
+                    level: picked.level,
+                    typeBadgeText: 'Tebak Jenis Kata',
+                    instruction: `Apa kelas kata (Part of Speech) dari kata yang disorot (<strong>"${picked.target}"</strong>) dalam kalimat berikut?`,
+                    promptHtml: highlightedSentence,
+                    speakPrompt: cleanSentence,
+                    speakCorrect: cleanSentence,
+                    options: posOptions,
+                    correctIndex: posOptions.indexOf(picked.pos),
+                    explanation: picked.explanation
+                };
+            } else {
+                const [before, after] = picked.sentence.split('___');
+                const blankHtml = '<span class="px-2.5 py-0.5 rounded-lg border-2 border-dashed border-indigo-400 text-indigo-600 dark:text-indigo-300 font-mono">____</span>';
+                const opts = shuffleArray([picked.correct, ...picked.distractors]);
+                return {
+                    type: 'fillBlank',
+                    statCategory: picked.pos,
+                    level: picked.level,
+                    typeBadgeText: 'Lengkapi Kalimat',
+                    instruction: `Lengkapi bagian rumpang dengan <strong>${picked.pos}</strong> yang paling tepat:`,
+                    promptHtml: `${renderClickablePlainText(before || '', 'quizPrompt')}${blankHtml}${renderClickablePlainText(after || '', 'quizPrompt')}`,
+                    speakPrompt: picked.sentence.replace('___', ' ... '),
+                    speakCorrect: picked.fullCorrect,
+                    options: opts,
+                    correctIndex: opts.indexOf(picked.correct),
+                    explanation: picked.explanation
+                };
+            }
+        }
+
+        function generateNewQuizQuestion() {
+            hideWordTranslation();
+            const cat = document.getElementById('quiz-category-filter').value;
+            const lvl = document.getElementById('quiz-level-filter').value;
+            const type = document.getElementById('quiz-type-filter').value;
+
+            appState.quizNumber += 1;
+            appState.quizAnswered = false;
+            appState.currentQuiz = buildDynamicQuiz(cat, lvl, type);
+
+            const q = appState.currentQuiz;
+            const st = POS_STYLES[q.statCategory] || POS_STYLES.Noun;
+
+            const typeBadge = document.getElementById('q-badge-type');
+            typeBadge.textContent = q.typeBadgeText;
+            if (q.type === 'identify') {
+                typeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
+            } else {
+                typeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800';
+            }
+
+            const catBadge = document.getElementById('q-badge-category');
+            if (q.type === 'identify') {
+                // Pada soal Tebak Jenis Kata, sembunyikan nama kelas kata agar tidak membocorkan jawaban
+                catBadge.classList.add('hidden');
+            } else {
+                catBadge.classList.remove('hidden');
+                catBadge.textContent = q.statCategory;
+                catBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${st.badge}`;
+            }
+
+            document.getElementById('q-badge-level').textContent = q.level;
+            document.getElementById('q-session-counter').textContent = `Soal #${appState.quizNumber}`;
+            document.getElementById('q-instruction').innerHTML = `<i class="fa-solid fa-circle-info text-indigo-500 mr-1.5"></i>${q.instruction}`;
+            document.getElementById('q-prompt').innerHTML = q.promptHtml;
+
+            const sentenceBox = document.getElementById('q-sentence-box');
+            sentenceBox.onclick = () => speakText(appState.quizAnswered ? q.speakCorrect : q.speakPrompt);
+
+            const fb = document.getElementById('q-feedback');
+            fb.classList.add('hidden');
+            fb.innerHTML = '';
+
+            const optContainer = document.getElementById('q-options');
+            const letters = ['A', 'B', 'C', 'D'];
+            optContainer.innerHTML = q.options.map((opt, idx) => `
+                <div id="quiz-opt-wrap-${idx}" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition flex items-stretch overflow-hidden">
+                    <button type="button" onclick="handleQuizChoice(${idx})" id="quiz-opt-${idx}" class="flex-1 text-left p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-indigo-600 dark:text-indigo-400 shrink-0">${letters[idx]}</span>
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${opt}</span>
+                        </div>
+                        <i class="fa-solid fa-volume-high text-xs text-slate-400"></i>
+                    </button>
+                    ${q.type === 'fillBlank' ? `
+                        <button type="button" onclick="handleQuizOptionWordClick(event, '${escapeForAttr(opt)}')" title="Lihat arti & dengar kata" aria-label="Lihat arti ${escapeForAttr(opt)}" class="tts-clickable px-3 border-l border-slate-200/80 dark:border-slate-700/80 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/50 flex items-center justify-center transition">
+                            <i class="fa-solid fa-language text-sm"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function handleQuizChoice(pickedIdx) {
+            if (appState.quizAnswered || !appState.currentQuiz) return;
+            appState.quizAnswered = true;
+            hideWordTranslation();
+
+            const q = appState.currentQuiz;
+            const isCorrect = pickedIdx === q.correctIndex;
+
+            // Langsung bacakan opsi yang diklik (TTS)
+            speakText(q.options[pickedIdx]);
+
+            recordAttempt(q.statCategory, isCorrect, 15);
+
+            q.options.forEach((_, idx) => {
+                const wrap = document.getElementById(`quiz-opt-wrap-${idx}`);
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.correctIndex) {
+                    wrap.className = 'rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 flex items-stretch overflow-hidden';
+                } else if (idx === pickedIdx && !isCorrect) {
+                    wrap.className = 'rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 flex items-stretch overflow-hidden';
+                } else {
+                    wrap.classList.add('opacity-55');
+                }
+            });
+
+            const fb = document.getElementById('q-feedback');
+            fb.classList.remove('hidden');
+
+            const speakSafe = q.speakCorrect.replace(/'/g, "\\'");
+            if (isCorrect) {
+                fb.className = 'p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm leading-relaxed space-y-2 fade-in';
+                fb.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <strong class="font-bold">✅ Jawaban Tepat! (+15 XP)</strong>
+                        <button onclick="speakText('${speakSafe}')" class="tts-clickable px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Dengar Kalimat Benar
+                        </button>
+                    </div>
+                    <p>${q.explanation}</p>
+                `;
+            } else {
+                fb.className = 'p-4 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-sm leading-relaxed space-y-2 fade-in';
+                fb.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <strong class="font-bold">❌ Kurang Tepat. Jawaban benar: "${q.options[q.correctIndex]}"</strong>
+                        <button onclick="speakText('${speakSafe}')" class="tts-clickable px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 transition">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Dengar Kalimat Benar
+                        </button>
+                    </div>
+                    <p>${q.explanation}</p>
+                `;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 7. TAB 3: RAKIT KALIMAT (10 TANTANGAN)
+        // -----------------------------------------------------------
+        const builderChallenges = [
+            {
+                pattern: ['Pronoun', 'Verb', 'Adjective', 'Noun'],
+                meaning: '"Dia (perempuan) membaca sebuah buku yang menarik."',
+                target: ['She', 'reads', 'an', 'interesting', 'book.'],
+                hint: 'Mulai dengan Pronoun "She", lalu Verb "reads", diikuti Adjective "interesting" sebelum Noun "book.".'
+            },
+            {
+                pattern: ['Pronoun', 'Verb', 'Adjective', 'Noun'],
+                meaning: '"Mereka minum air dingin."',
+                target: ['They', 'drink', 'cold', 'water.'],
+                hint: 'Urutan: Pronoun (They) + Verb (drink) + Adjective (cold) + Noun (water.).'
+            },
+            {
+                pattern: ['Pronoun', 'Verb', 'Adjective', 'Noun'],
+                meaning: '"Kami mengunjungi sebuah museum yang indah."',
+                target: ['We', 'visit', 'a', 'beautiful', 'museum.'],
+                hint: 'Letakkan Adjective "beautiful" tepat sebelum Noun "museum.".'
+            },
+            {
+                pattern: ['Adjective', 'Noun', 'Verb', 'Noun'],
+                meaning: '"Siswa pintar itu menulis sebuah esai."',
+                target: ['The', 'smart', 'student', 'writes', 'an', 'essay.'],
+                hint: 'Mulai dengan "The smart student" (Adjective + Noun), lalu Verb "writes" dan objek "an essay.".'
+            },
+            {
+                pattern: ['Pronoun', 'Verb', 'Pronoun'],
+                meaning: '"Dia (laki-laki) membantu kami setiap hari."',
+                target: ['He', 'helps', 'us', 'every', 'day.'],
+                hint: 'Gunakan Subject Pronoun "He", Verb "helps", lalu Object Pronoun "us".'
+            },
+            {
+                pattern: ['Noun', 'Verb', 'Adjective'],
+                meaning: '"Kopi itu sangat panas."',
+                target: ['The', 'coffee', 'is', 'very', 'hot.'],
+                hint: 'Subjek Noun "The coffee" + Linking Verb "is" + "very" + Adjective "hot.".'
+            },
+            {
+                pattern: ['Pronoun', 'Verb', 'Adjective', 'Noun'],
+                meaning: '"Aku membeli sebuah laptop baru."',
+                target: ['I', 'bought', 'a', 'new', 'laptop.'],
+                hint: 'Pronoun "I" + Verb "bought" + "a" + Adjective "new" + Noun "laptop.".'
+            },
+            {
+                pattern: ['Adjective', 'Noun', 'Verb', 'Adjective'],
+                meaning: '"Kue cokelat ini terasa lezat."',
+                target: ['This', 'chocolate', 'cake', 'tastes', 'delicious.'],
+                hint: 'Subjek "This chocolate cake" diikuti Linking Verb "tastes" dan Adjective "delicious.".'
+            },
+            {
+                pattern: ['Pronoun', 'Verb', 'Adjective', 'Noun'],
+                meaning: '"Kamu punya ide yang bagus."',
+                target: ['You', 'have', 'a', 'great', 'idea.'],
+                hint: 'Pronoun "You" + Verb "have" + "a" + Adjective "great" + Noun "idea.".'
+            },
+            {
+                pattern: ['Noun', 'Verb', 'Pronoun'],
+                meaning: '"Guru itu memuji mereka."',
+                target: ['The', 'teacher', 'praised', 'them.'],
+                hint: 'Subjek Noun "The teacher" + Verb "praised" + Object Pronoun "them.".'
+            }
+        ];
+
+        function loadBuilderChallenge() {
+            hideWordTranslation();
+            const ch = builderChallenges[appState.builderIdx];
+            document.getElementById('builder-counter').textContent = `Tantangan ${appState.builderIdx + 1} / ${builderChallenges.length}`;
+            document.getElementById('builder-meaning').textContent = ch.meaning;
+
+            const patternContainer = document.getElementById('builder-pattern-badges');
+            patternContainer.innerHTML = ch.pattern.map((pos, i) => {
+                const st = POS_STYLES[pos];
+                return `
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${st.badge}">${pos}</span>
+                    ${i < ch.pattern.length - 1 ? '<span class="text-slate-400 font-bold text-xs">+</span>' : ''}
+                `;
+            }).join('');
+
+            appState.builderSelected = [];
+            appState.builderAvailable = shuffleArray(ch.target.map((text, id) => ({ id, text })));
+
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.add('hidden');
+            renderBuilderZones();
+        }
+
+        function renderBuilderZones() {
+            const ansZone = document.getElementById('builder-answer-zone');
+            const bankZone = document.getElementById('builder-bank-zone');
+
+            if (appState.builderSelected.length === 0) {
+                ansZone.innerHTML = `<span class="text-xs text-slate-400 italic select-none">Klik balok kata di bawah untuk menyusun kalimat...</span>`;
+            } else {
+                ansZone.innerHTML = appState.builderSelected.map((item, idx) => `
+                    <button onclick="removeBuilderWord(${idx})" class="word-chip tts-clickable px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5">
+                        <span>${item.text}</span>
+                        <i class="fa-solid fa-volume-high text-[10px] opacity-75"></i>
+                    </button>
+                `).join('');
+            }
+
+            bankZone.innerHTML = appState.builderAvailable.map((item, idx) => `
+                <button onclick="pickBuilderWord(${idx})" class="word-chip tts-clickable px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 text-slate-800 dark:text-slate-100 text-sm font-semibold flex items-center gap-1.5">
+                    <span>${item.text}</span>
+                    <i class="fa-solid fa-volume-high text-[10px] text-slate-400"></i>
+                </button>
+            `).join('');
+        }
+
+        function pickBuilderWord(bankIndex) {
+            const [picked] = appState.builderAvailable.splice(bankIndex, 1);
+            appState.builderSelected.push(picked);
+            speakText(picked.text);
+            showWordTranslation(picked.text, null, { preferBottom: true });
+            renderBuilderZones();
+        }
+
+        function removeBuilderWord(selectedIndex) {
+            const [removed] = appState.builderSelected.splice(selectedIndex, 1);
+            appState.builderAvailable.push(removed);
+            speakText(removed.text);
+            showWordTranslation(removed.text, null, { preferBottom: true });
+            renderBuilderZones();
+        }
+
+        function resetBuilderWords() {
+            loadBuilderChallenge();
+        }
+
+        function showBuilderHint() {
+            const ch = builderChallenges[appState.builderIdx];
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.remove('hidden');
+            fb.className = 'p-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm fade-in';
+            fb.innerHTML = `<strong>💡 Petunjuk Pola:</strong> ${ch.hint}`;
+        }
+
+        function checkBuilderSentence() {
+            const ch = builderChallenges[appState.builderIdx];
+            const userSentence = appState.builderSelected.map(w => w.text).join(' ');
+            const targetSentence = ch.target.join(' ');
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.remove('hidden');
+
+            if (userSentence === targetSentence) {
+                recordAttempt('Rakit Kalimat', true, 20);
+                speakText(targetSentence);
+                const speakSafe = targetSentence.replace(/'/g, "\\'");
+                fb.className = 'p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm flex flex-wrap items-center justify-between gap-3 fade-in';
+                fb.innerHTML = `
+                    <div>
+                        <strong>🎉 Sempurna! (+20 XP)</strong><br/>
+                        Kalimatmu tepat: <span class="font-bold underline">${targetSentence}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="speakText('${speakSafe}')" class="tts-clickable px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Dengar Lagi
+                        </button>
+                        <button onclick="nextBuilderChallenge()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                            Lanjut →
+                        </button>
+                    </div>
+                `;
+            } else {
+                recordAttempt('Rakit Kalimat', false, 0);
+                fb.className = 'p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-sm fade-in';
+                fb.innerHTML = `<strong>⚠️ Belum Tepat:</strong> Periksa kembali urutan kelas kata sesuai pola target di atas.`;
+            }
+        }
+
+        function nextBuilderChallenge() {
+            appState.builderIdx = (appState.builderIdx + 1) % builderChallenges.length;
+            loadBuilderChallenge();
+        }
+
+        // -----------------------------------------------------------
+        // 8. TAB 4: PROGRESS & GRAFIK CHART.JS
+        // -----------------------------------------------------------
+        function renderProgressView() {
+            const totalAnswered = Object.values(appState.categoryStats).reduce((sum, c) => sum + c.total, 0);
+            const accuracy = totalAnswered > 0 ? Math.round((appState.correctCount / totalAnswered) * 100) : 0;
+
+            document.getElementById('stat-total-xp').textContent = appState.xp;
+            document.getElementById('stat-total-answered').textContent = totalAnswered;
+            document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('stat-total-correct').textContent = appState.correctCount;
+
+            if (typeof Chart === 'undefined') return;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.25)';
+
+            // 1. Tren Harian
+            const sortedDates = Object.keys(appState.dailyHistory).sort();
+            const labelsDaily = sortedDates.length > 0 ? sortedDates : [getTodayKey()];
+            const xpSeries = sortedDates.length > 0 ? sortedDates.map(d => appState.dailyHistory[d].xp) : [0];
+            const correctSeries = sortedDates.length > 0 ? sortedDates.map(d => appState.dailyHistory[d].correct) : [0];
+
+            const dailyCtx = document.getElementById('dailyProgressChart').getContext('2d');
+            if (dailyChartInstance) dailyChartInstance.destroy();
+            dailyChartInstance = new Chart(dailyCtx, {
+                type: 'bar',
+                data: {
+                    labels: labelsDaily,
+                    datasets: [
+                        {
+                            label: 'XP Harian',
+                            data: xpSeries,
+                            backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Jawaban Benar',
+                            data: correctSeries,
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { family: 'Inter', size: 11 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+                    }
+                }
+            });
+
+            // 2. Akurasi per Kategori
+            const catLabels = ['Noun', 'Pronoun', 'Adjective', 'Verb', 'Rakit Kalimat'];
+            const catAccuracies = catLabels.map(key => {
+                const stat = appState.categoryStats[key] || { correct: 0, total: 0 };
+                return stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+            });
+
+            const catCtx = document.getElementById('categoryAccuracyChart').getContext('2d');
+            if (categoryChartInstance) categoryChartInstance.destroy();
+            categoryChartInstance = new Chart(catCtx, {
+                type: 'bar',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        label: 'Akurasi (%)',
+                        data: catAccuracies,
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.85)',  // Noun - Sky
+                            'rgba(168, 85, 247, 0.85)',  // Pronoun - Purple
+                            'rgba(245, 158, 11, 0.85)',  // Adjective - Amber
+                            'rgba(16, 185, 129, 0.85)',  // Verb - Emerald
+                            'rgba(99, 102, 241, 0.85)'   // Rakit Kalimat - Indigo
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => `${v}%` }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // -----------------------------------------------------------
+        // 9. INISIALISASI APLIKASI
+        // -----------------------------------------------------------
+        applyTheme();
+        saveProgress();
+        renderLearningTab();
+        generateNewQuizQuestion();
+        loadBuilderChallenge();
+    </script>
+</body>
+</html>
